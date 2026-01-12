@@ -1,0 +1,53 @@
+﻿@page
+@using System.Text.Json
+@model Frontend.Pages.Recap.AcceptabiliteRecapModel
+@{
+    ViewData["Title"] = "Recapitulation Acceptabilite";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Récapitulatif Dynamique des Acceptabilités</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/tableau.css" asp-append-version="true" />
+</head>
+<body class="p-4 h-screen flex flex-col">
+    <div class="recap-container flex-grow">
+        <h1 class="recap-title text-3xl font-bold mb-6 text-gray-800">Récapitulatif Dynamique des Acceptabilités par Domaine</h1>
+        <div class="filters mb-4">
+            <form method="get" class="flex gap-4 flex-wrap">
+                <div class="form-group">
+                    <label for="year">Année :</label>
+                    <select id="year" name="year" class="form-control" onchange="this.form.submit()">
+                        @foreach (var year in Model.AvailableYears.OrderByDescending(y => y))
+                        {
+                            <option value="@year" selected="@(year == Model.SelectedYear ? "selected" : null)">@year</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="lieuOccurrence" class="form-label">Lieu Occurrence</label>
+                    <input type="text" id="lieuOccurrence" name="lieuOccurrence" value="@Model.LieuOccurrence" class="form-control" placeholder="Entrez le lieu (ex: FMMN)" />
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                        Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="table-wrapper overflow-x-auto">
+            <table class="rounded-lg shadow-md w-full" id="acceptabiliteRecapTable"></table>
+        </div>
+        <div id="loading-table" class="loading-spinner hidden"></div>
+        <div id="error-message-table" class="text-red-600 font-semibold hidden"></div>
+    </div>
+    <script>
+        const rawData = @Html.Raw(JsonSerializer.Serialize(Model.AcceptabiliteData));
+    </script>
+    <script src="~/js/acceptabilite-tableau.js" asp-append-version="true"></script>
+</body>
+</html>

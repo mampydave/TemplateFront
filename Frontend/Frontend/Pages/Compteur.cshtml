@@ -1,0 +1,86 @@
+﻿@page
+@model Frontend.Pages.CompteurModel
+@{
+    ViewData["Title"] = "Compteur des Rapports";
+}
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="~/css/reports-by-domain.css" asp-append-version="true" />
+}
+
+<header class="page-header">
+    @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportsByDomain" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+    else
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportOfUser" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+    <h1 class="page-title">
+        <i class="fas fa-tachometer-alt"></i>
+        Compteur des Rapports
+    </h1>
+    <p class="page-description">Nombre total de rapports par domaine et période</p>
+</header>
+
+
+<div class="main-content">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @Model.ErrorMessage
+        </div>
+    }
+    else
+    {
+        <div class="stats-card mb-4 p-4 bg-light rounded shadow-sm text-center">
+            <h2 class="display-4 text-primary mb-1">@Model.TotalReportCount</h2>
+            <p class="lead text-muted mb-0">Rapports trouvés</p>
+            <p class="lead text-muted mb-0">pour : @Model.SelectedDomaineName, année @Model.SelectedAnnee (@Model.MonthNames[Model.MonthDebut - 1] - @Model.MonthNames[Model.MonthFin - 1])</p>
+        </div>
+    }
+
+    <div class="filters mb-4">
+        <form method="get" class="flex gap-4 flex-wrap">
+            @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+            {
+                <div>
+                    <label for="domaineId" class="form-label">Domaine</label>
+                    <select id="domaineId" name="domaineId" asp-for="SelectedDomaineId" asp-items="Model.Domaines" class="form-control" onchange="this.form.submit()">
+                    </select>
+                </div>
+            }
+            <div>
+                <label for="annee" class="form-label">Année</label>
+                <select id="annee" name="annee" asp-for="SelectedAnnee" asp-items="Model.Annees" class="form-control" onchange="this.form.submit()">
+                </select>
+            </div>
+            <div>
+                <label for="monthDebut" class="form-label">Mois de début</label>
+                <select id="monthDebut" name="monthDebut" asp-for="MonthDebut" asp-items="Model.MoisDebutOptions" class="form-control" onchange="this.form.submit()">
+                </select>
+            </div>
+            <div>
+                <label for="monthFin" class="form-label">Mois de fin</label>
+                <select id="monthFin" name="monthFin" asp-for="MonthFin" asp-items="Model.MoisFinOptions" class="form-control" onchange="this.form.submit()">
+                </select>
+            </div>
+        </form>
+    </div>
+</div>

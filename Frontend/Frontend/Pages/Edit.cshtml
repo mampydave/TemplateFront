@@ -1,0 +1,562 @@
+﻿@page "{id:int}"
+@using System.Text.Json
+@using Frontend.Models
+@model Frontend.Pages.EditModel
+@{
+    ViewData["Title"] = "Mettre à jour le Rapport";
+}
+@section Styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/create-report.css" asp-append-version="true" />
+}
+
+
+<header class="page-header">
+    <nav class="breadcrumb-nav">
+        <a href="/ReportsByDomain" class="breadcrumb-link">
+            <i class="fas fa-home"></i>
+            Suivi Rapport
+        </a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Mis à jour</span>
+    </nav>
+    <h1 class="page-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        Mis à jour
+    </h1>
+    <p class="page-description">Mettre à jour le Rapport</p>
+</header>
+
+<div class="stepper-container">
+    <div class="stepper">
+        <div class="step active" data-step="1">
+            <div class="step-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <span class="step-label">Informations générales</span>
+        </div>
+        <div class="step" data-step="2">
+            <div class="step-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <span class="step-label">Personnes impliquées</span>
+        </div>
+        <div class="step" data-step="3">
+            <div class="step-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <span class="step-label">Évaluation risques</span>
+        </div>
+        <div class="step" data-step="4">
+            <div class="step-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <span class="step-label">Actions et statut</span>
+        </div>
+    </div>
+</div>
+
+<!-- Formulaire -->
+<div class="form-container">
+    <form method="post" id="reportForm" class="report-form">
+
+        <!-- Étape 1: Informations générales -->
+        <div id="step1" class="form-step active">
+            <div class="step-content">
+                <h3 class="step-title">
+                    <i class="fas fa-info-circle"></i>
+                    Informations générales de l'incident
+                </h3>
+
+                <div class="form-row">
+                    <input type="hidden" asp-for="Report.Id" />
+                    <div class="form-group">
+                        <label asp-for="Report.RefNotification" class="form-label">
+                            <i class="fas fa-hashtag"></i>
+                            Référence de notification
+                        </label>
+                        <input asp-for="Report.RefNotification" class="form-control" placeholder="Entrez la référence..." />
+                        <span asp-validation-for="Report.RefNotification" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.DomaineId" class="form-label">
+                            <i class="fas fa-building"></i>
+                            Domaine
+                        </label>
+                        <select asp-for="Report.DomaineId" asp-items="Model.Domaines" class="form-control" id="Report_DomaineId">
+                            <option value="">-- Sélectionner un domaine --</option>
+                        </select>
+                        <span asp-validation-for="Report.DomaineId" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" id="utilisateurs-group">
+                    <label asp-for="Report.AccesUtilisateursIds" class="form-label">
+                        <i class="fas fa-users"></i>
+                        Utilisateurs ayant accès
+                    </label>
+                    <div id="accesUtilisateursCheckboxes" class="checkbox-grid" style="display: none;">
+                        <!-- Checkboxes générées dynamiquement -->
+                    </div>
+                    <span asp-validation-for="Report.AccesUtilisateursIds" class="validation-error"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Report.DateEvenement" class="form-label">
+                            <i class="fas fa-calendar-alt"></i>
+                            Date de l'événement
+                        </label>
+                        <input asp-for="Report.DateEvenement" type="date" class="form-control" />
+                        <span asp-validation-for="Report.DateEvenement" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.DateRapport" class="form-label">
+                            <i class="fas fa-calendar-plus"></i>
+                            Date du rapport
+                        </label>
+                        <input asp-for="Report.DateRapport" type="date" class="form-control" />
+                        <span asp-validation-for="Report.DateRapport" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Report.TypeRapportId" class="form-label">
+                            <i class="fas fa-file-alt"></i>
+                            Type de rapport
+                        </label>
+                        <select asp-for="Report.TypeRapportId" asp-items="Model.TypesRapports" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.TypeRapportId" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.TypeEvenementId" class="form-label">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Type d'événement
+                        </label>
+                        <select asp-for="Report.TypeEvenementId" asp-items="Model.TypesEvenements" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.TypeEvenementId" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.Description" class="form-label">
+                        <i class="fas fa-align-left"></i>
+                        Description de l'incident
+                    </label>
+                    <textarea asp-for="Report.Description" rows="4" class="form-control" placeholder="Décrivez l'incident en détail..."></textarea>
+                    <span asp-validation-for="Report.Description" class="validation-error"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Report.CausesProbables" class="form-label">
+                            <i class="fas fa-search"></i>
+                            Causes probables
+                        </label>
+                        <input asp-for="Report.CausesProbables" class="form-control" placeholder="Causes identifiées..." />
+                        <span asp-validation-for="Report.CausesProbables" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.DangersIdentifies" class="form-label">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Dangers identifiés
+                        </label>
+                        <input asp-for="Report.DangersIdentifies" class="form-control" placeholder="Dangers potentiels..." />
+                        <span asp-validation-for="Report.DangersIdentifies" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Report.CodeCategorieId" class="form-label">
+                            <i class="fas fa-tags"></i>
+                            Code catégorie
+                        </label>
+                        <select asp-for="Report.CodeCategorieId" asp-items="Model.CodesCategories" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.CodeCategorieId" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.LieuOccurrence" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Lieu d'occurrence
+                        </label>
+                        <input asp-for="Report.LieuOccurrence" class="form-control" placeholder="Lieu de l'incident..." />
+                        <span asp-validation-for="Report.LieuOccurrence" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.PhaseVolId" class="form-label">
+                            <i class="fas fa-plane-departure"></i>
+                            Phase vol
+                        </label>
+                        <select asp-for="Report.PhaseVolId" asp-items="Model.PhasesVol" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.PhaseVolId" class="validation-error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 2: Personnes impliquées -->
+        <div id="step2" class="form-step">
+            <div class="step-content">
+                <h3 class="step-title">
+                    <i class="fas fa-users"></i>
+                    Personnes impliquées dans l'incident
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Report.RedacteurId" class="form-label">
+                            <i class="fas fa-user-edit"></i>
+                            Rédacteur du rapport
+                        </label>
+                        <select asp-for="Report.RedacteurId" asp-items="Model.Redacteurs" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.RedacteurId" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Report.OperateurConcerneId" class="form-label">
+                            <i class="fas fa-user-cog"></i>
+                            Opérateur concerné
+                        </label>
+                        <select asp-for="Report.OperateurConcerneId" asp-items="Model.OperateursConcernes" class="form-control">
+                            <option value="">-- Sélectionner --</option>
+                        </select>
+                        <span asp-validation-for="Report.OperateurConcerneId" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.PersonnePrincipaleId" class="form-label">
+                        <i class="fas fa-user-tie"></i>
+                        Personne principale
+                    </label>
+                    <select asp-for="Report.PersonnePrincipaleId" asp-items="Model.PersonnesPrincipales" class="form-control">
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                    <span asp-validation-for="Report.PersonnePrincipaleId" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.AutresOperateursIds" class="form-label">
+                        <i class="fas fa-users-cog"></i>
+                        Autres opérateurs impliqués
+                    </label>
+                    <div id="autresOperateursCheckboxes" class="checkbox-grid">
+                        @if (Model.AutresOperateurs != null && Model.AutresOperateurs.Any())
+                        {
+                            int itemsPerColumn = 4;
+                            int totalItems = Model.AutresOperateurs.Count();
+                            int numColumns = (int)Math.Ceiling((double)totalItems / itemsPerColumn);
+                            for (int col = 0; col < numColumns; col++)
+                            {
+                                <div class="checkbox-column">
+                                    @{
+                                        var itemsInThisColumn = Model.AutresOperateurs.Skip(col * itemsPerColumn).Take(itemsPerColumn);
+                                        foreach (var operateur in itemsInThisColumn)
+                                        {
+                                            var isChecked = Model.Report.AutresOperateursIds != null && Model.Report.AutresOperateursIds.Contains(int.Parse(operateur.Value));
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="operateur-@operateur.Value" name="Report.AutresOperateursIds" value="@operateur.Value" @(isChecked ? "checked" : "") />
+                                                <label for="operateur-@operateur.Value">@operateur.Text</label>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="empty-state">Aucun opérateur disponible.</p>
+                        }
+                    </div>
+                    <span asp-validation-for="Report.AutresOperateursIds" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.AutresPersonnesIds" class="form-label">
+                        <i class="fas fa-user-friends"></i>
+                        Autres personnes impliquées
+                    </label>
+                    <div id="autresPersonnesCheckboxes" class="checkbox-grid">
+                        @if (Model.AutresPersonnes != null && Model.AutresPersonnes.Any())
+                        {
+                            int itemsPerColumn = 4;
+                            int totalItems = Model.AutresPersonnes.Count();
+                            int numColumns = (int)Math.Ceiling((double)totalItems / itemsPerColumn);
+                            for (int col = 0; col < numColumns; col++)
+                            {
+                                <div class="checkbox-column">
+                                    @{
+                                        var itemsInThisColumn = Model.AutresPersonnes.Skip(col * itemsPerColumn).Take(itemsPerColumn);
+                                        foreach (var personne in itemsInThisColumn)
+                                        {
+                                            var isChecked = Model.Report.AutresPersonnesIds != null && Model.Report.AutresPersonnesIds.Contains(int.Parse(personne.Value));
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="personne-@personne.Value" name="Report.AutresPersonnesIds" value="@personne.Value" @(isChecked ? "checked" : "") />
+                                                <label for="personne-@personne.Value">@personne.Text</label>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="empty-state">Aucune personne disponible.</p>
+                        }
+                    </div>
+                    <span asp-validation-for="Report.AutresPersonnesIds" class="validation-error"></span>
+                </div>
+
+                <div class="form-group-materiels">
+                    <label class="form-label">
+                        <i class="fas fa-tools"></i>
+                        Matériels concernés
+                    </label>
+                    <div id="materiels-list">
+                        <!-- Matériels générés dynamiquement -->
+                    </div>
+                    <span asp-validation-for="Report.Materiels" class="validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 3: Évaluation des risques -->
+        <div id="step3" class="form-step">
+            <div class="step-content">
+                <h3 class="step-title">
+                    <i class="fas fa-chart-line"></i>
+                    Évaluation des risques
+                </h3>
+
+                <div class="risk-assessment-card">
+                    <div class="card-content">
+                        <div class="risk-info">
+                            <i class="fas fa-shield-alt risk-icon"></i>
+                            <div>
+                                <h4>Évaluation requise</h4>
+                                <p>Ouvrez le formulaire d'évaluation pour analyser la gravité et la probabilité de l'incident</p>
+                            </div>
+                        </div>
+                        <button type="button" id="openRiskAssessmentModal" class="btn btn-primary">
+                            <i class="fas fa-calculator"></i>
+                            Évaluer le risque
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.IndiceRisqueId" class="form-label">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Indice de risque calculé
+                    </label>
+                    <input asp-for="Report.IndiceRisqueName" class="form-control risk-result" readonly placeholder="En attente d'évaluation..." />
+                    <span asp-validation-for="Report.IndiceRisqueId" class="validation-error"></span>
+                </div>
+
+                <div asp-validation-for="Report.RiskAssessment" class="validation-error"></div>
+
+                <!-- Champs cachés pour l'évaluation des risques -->
+                <div id="riskAssessmentHiddenInputs" style="display: none;">
+                    @for (int i = 0; i < Model.QuestionMappings.Gravite.Count; i++)
+                    {
+                        <input type="hidden" name="Report.RiskAssessment.GraviteAnswers[@i].QuestionKey" id="gravite-hidden-question-@i" />
+                        <input type="hidden" name="Report.RiskAssessment.GraviteAnswers[@i].AnswerValue" id="gravite-hidden-answer-@i" />
+                    }
+                    @for (int i = 0; i < Model.QuestionMappings.Probabilite.Count; i++)
+                    {
+                        <input type="hidden" name="Report.RiskAssessment.ProbabiliteAnswers[@i].QuestionKey" id="probabilite-hidden-question-@i" />
+                        <input type="hidden" name="Report.RiskAssessment.ProbabiliteAnswers[@i].AnswerValue" id="probabilite-hidden-answer-@i" />
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 4: Actions et statut -->
+        <div id="step4" class="form-step">
+            <div class="step-content">
+                <h3 class="step-title">
+                    <i class="fas fa-tasks"></i>
+                    Actions et suivi
+                </h3>
+
+                <div class="form-group">
+                        <label asp-for="Report.ActionsExploitant" class="form-label">
+                            <i class="fas fa-wrench"></i>
+                            Actions de l'exploitant
+                        </label>
+                        <textarea asp-for="Report.ActionsExploitant" class="form-control" rows="4" placeholder="Décrivez les actions prises par l'exploitant..."></textarea>
+                        <span asp-validation-for="Report.ActionsExploitant" class="validation-error"></span>
+                    </div>
+
+                <div class="form-group">
+                        <label asp-for="Report.ActionsAutorite" class="form-label">
+                            <i class="fas fa-gavel"></i>
+                            Actions de l'autorité
+                        </label>
+                        <textarea asp-for="Report.ActionsAutorite" class="form-control" rows="4" placeholder="Décrivez les actions de l'autorité compétente..."></textarea>
+                        <span asp-validation-for="Report.ActionsAutorite" class="validation-error"></span>
+                    </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.TraitementPns" class="form-label">
+                        <i class="fas fa-clipboard-check"></i>
+                        Traitement PNS
+                    </label>
+                    <textarea asp-for="Report.TraitementPns" class="form-control" rows="4" placeholder="Traitement selon les procédures PNS..."></textarea>
+                    <span asp-validation-for="Report.TraitementPns" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Report.StatutId" class="form-label">
+                        <i class="fas fa-flag"></i>
+                        Statut du rapport
+                    </label>
+                    <select asp-for="Report.StatutId" asp-items="Model.Statuts" class="form-control">
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                    <span asp-validation-for="Report.StatutId" class="validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation du formulaire -->
+        <div class="form-navigation">
+            <button type="button" id="prevBtn" class="btn btn-secondary" style="display:none;">
+                <i class="fas fa-arrow-left"></i>
+                Précédent
+            </button>
+            <button type="button" id="nextBtn" class="btn btn-primary">
+                Suivant
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            <button type="submit" id="submitBtn" class="btn btn-success" style="display:none;">
+                <i class="fas fa-paper-plane"></i>
+                Soumettre le rapport
+            </button>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    </form>
+</div>
+
+<!-- Modal d'évaluation des risques -->
+<div id="riskAssessmentModal" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <i class="fas fa-calculator"></i>
+                    Évaluation des risques
+                </h4>
+                <button type="button" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="riskAssessmentForm" class="risk-form">
+                    <div class="risk-columns">
+                        <div class="risk-column">
+                            <h5 class="column-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Gravité
+                            </h5>
+                            @for (int i = 0; i < Model.QuestionMappings.Gravite.Count; i++)
+                            {
+                                var question = Model.QuestionMappings.Gravite[i];
+                                <div class="question-group">
+                                    <label class="question-label">@question.QuestionKey</label>
+                                    <div class="radio-group">
+                                        @foreach (var answer in question.Answers)
+                                        {
+                                            var radioId = $"gravite-{i}-{answer.Key.Replace(" ", "_").Replace("<", "lt").Replace(">", "gt").Replace("≤", "lte").Replace("≥", "gte").Replace("˂", "lt2")}";
+                                            <div class="radio-item">
+                                                <input type="radio" id="@radioId" name="GraviteAnswers[@i].AnswerValue" value="@answer.Key" required />
+                                                <label for="@radioId" class="radio-label">@answer.Key</label>
+                                            </div>
+                                        }
+                                        <input type="hidden" name="GraviteAnswers[@i].QuestionKey" value="@question.QuestionKey" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="risk-column">
+                            <h5 class="column-title">
+                                <i class="fas fa-percentage"></i>
+                                Probabilité
+                            </h5>
+                            @for (int i = 0; i < Model.QuestionMappings.Probabilite.Count; i++)
+                            {
+                                var question = Model.QuestionMappings.Probabilite[i];
+                                <div class="question-group">
+                                    <label class="question-label">@question.QuestionKey</label>
+                                    <div class="radio-group">
+                                        @foreach (var answer in question.Answers)
+                                        {
+                                            var radioId = $"probabilite-{i}-{answer.Key.Replace(" ", "_").Replace("<", "lt").Replace(">", "gt").Replace("≤", "lte").Replace("≥", "gte").Replace("˂", "lt2")}";
+                                            <div class="radio-item">
+                                                <input type="radio" id="@radioId" name="ProbabiliteAnswers[@i].AnswerValue" value="@answer.Key" required />
+                                                <label for="@radioId" class="radio-label">@answer.Key</label>
+                                            </div>
+                                        }
+                                        <input type="hidden" name="ProbabiliteAnswers[@i].QuestionKey" value="@question.QuestionKey" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <div id="riskAssessmentError" class="validation-error" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Veuillez répondre à toutes les questions.
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                    <button type="button" id="saveRiskAssessment" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Valider l'évaluation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        console.log('USERS_BY_DOMAINE_API_URL:', '@Model.UsersByDomaineApiUrl');
+        const RAW_MATERIEL_CATEGORIES = @Html.Raw(JsonSerializer.Serialize(Model.RawMaterielCategories));
+        const USERS_BY_DOMAINE_API_URL = '@Model.UsersByDomaineApiUrl';
+        const QUESTION_MAPPINGS = @Html.Raw(JsonSerializer.Serialize(Model.QuestionMappings, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        const INITIAL_ACES_UTILISATEURS_IDS = @Html.Raw(JsonSerializer.Serialize(Model.Report.AccesUtilisateursIds ?? new List<int>()));
+        const INITIAL_MATERIELS = @Html.Raw(JsonSerializer.Serialize(Model.Report.Materiels ?? new List<ReportMaterielCreateDto>()));
+
+        console.log('RAW_MATERIEL_CATEGORIES:', RAW_MATERIEL_CATEGORIES);
+        console.log('INITIAL_ACES_UTILISATEURS_IDS:', INITIAL_ACES_UTILISATEURS_IDS);
+        console.log('INITIAL_MATERIELS:', INITIAL_MATERIELS);
+    </script>
+    <script src="~/js/edit-report.js" asp-append-version="true"></script>
+}
+

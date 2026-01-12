@@ -1,0 +1,561 @@
+﻿@page
+@using Frontend.Models
+@using System.Text.Json
+@model Frontend.Pages.ReportsByDomainModel
+@{
+    ViewData["Title"] = "Rapports par Domaine";
+}
+@Html.AntiForgeryToken()
+
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="~/css/reports-by-domain.css" asp-append-version="true" />
+}
+
+@if (TempData["Success"] as bool? == true)
+{
+    var message = TempData["Message"] as string ?? "Opération réussie.";
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succès !</strong> @message
+        @{
+            var emailJson = TempData["EmailStatus"] as string;
+            var warningsJson = TempData["Warnings"] as string;
+            if (!string.IsNullOrEmpty(emailJson))
+            {
+                var emailStatus = JsonSerializer.Deserialize<EmailStatusDto>(emailJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (emailStatus != null)
+                {
+                    if (!emailStatus.Success || emailStatus.SuccessfulRecipients < emailStatus.TotalRecipients)
+                    {
+                        <hr />
+                        <div class="alert-warning">
+                            <strong>Notification email :</strong>
+                            @if (emailStatus.Success)
+                            {
+                                <span>Partielle (@emailStatus.SuccessfulRecipients/@emailStatus.TotalRecipients envoyés).</span>
+                            }
+                            else
+                            {
+                                <span>Échouée (@emailStatus.ErrorMessage).</span>
+                            }
+                            @if (emailStatus.FailedRecipients?.Any() == true)
+                            {
+                                <ul>
+                                    @foreach (var failed in emailStatus.FailedRecipients)
+                                    {
+                                        <li>@failed (vérifiez l'adresse)</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <small class="text-success">Tous les emails de notification ont été envoyés.</small>
+                    }
+                }
+            }
+            if (!string.IsNullOrEmpty(warningsJson))
+            {
+                var warnings = JsonSerializer.Deserialize<List<string>>(warningsJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (warnings?.Any() == true)
+                {
+                    <hr />
+                    <ul class="alert-warning">
+                        @foreach (var warning in warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                }
+            }
+        }
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<header class="page-header">
+    <div class="page-title-group">
+        <h1 class="page-title">
+            <i class="fas fa-home"></i>
+            Suivi des Rapports
+        </h1>
+        <p class="page-description">Rapports par Domaine</p>
+    </div>
+
+    <div class="config-actions">
+        <button type="button" class="btn btn-outline" onclick="exportAllData()">
+            <i class="fas fa-download"></i>
+            Exporter
+        </button>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <button type="button" class="btn btn-secondary" onclick="importData()">
+                <i class="fas fa-upload"></i>
+                Importer
+            </button>
+        }
+
+    </div>
+</header>
+
+<div class="main-content">
+    <div class="filters mb-4">
+        <form method="get" class="flex gap-4 flex-wrap">
+            <div>
+                <label for="domaineId" class="form-label">Domaine</label>
+                <select id="domaineId" name="domaineId" asp-for="SelectedDomaineId" asp-items="Model.Domaines" class="form-control" onchange="this.form.submit()">
+                    <option value="">Sélectionner un domaine</option>
+                </select>
+            </div>
+            <div>
+                <label for="codeCategorieId" class="form-label">Code Catégorie</label>
+                <select id="codeCategorieId" name="codeCategorieId" asp-for="SelectedCodeCategorieId" asp-items="Model.CodeCategories" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toutes les catégories</option>
+                </select>
+            </div>
+            <div>
+                <label for="statutId" class="form-label">Statut</label>
+                <select id="statutId" name="statutId" asp-for="SelectedStatutId" asp-items="Model.Statuts" class="form-control" onchange="this.form.submit()">
+                    <option value="">Tous les statuts</option>
+                </select>
+            </div>
+            <div>
+                <label for="year" class="form-label">Année</label>
+                <select id="year" name="year" class="form-control" onchange="this.form.submit()">
+                    @for (int y = DateTime.Now.Year + 5; y >= 2010; y--)
+                    {
+                        <option value="@y" selected="@(y == Model.SelectedYear)">@y</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="lieuOccurrence" class="form-label">Lieu Occurrence</label>
+                <input type="text" id="lieuOccurrence" name="lieuOccurrence" value="@Model.LieuOccurrence" class="form-control" placeholder="Entrez le lieu (ex: FMMN)" />
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="validation-error">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.SelectedDomaineId.HasValue)
+    {
+        foreach (var domainGroup in Model.ReportsByDomain.OrderBy(g => g.Key))
+        {
+            <div class="domain-section">
+                <h3 class="domain-title">Feuille : @domainGroup.Key (@Model.SelectedYear)</h3>
+                <div class="table-wrapper">
+                    <table class="excel-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable excel-header" data-sort="Month"></th>
+                                <th class="sortable excel-header" data-sort="Reference">Référence <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="DateEvenement">Date de l'évènement <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="TypeEvenement">Type de l'évènement <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="CodeCategorie">Code Catégorie <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="LieuOccurrence">Lieu Occurrence <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="Description">Description <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="IndiceRisque">Indice de risque <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="Statut">Statut <span class="sort-indicator"></span></th>
+                                <th class="excel-header">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var month in Model.MonthNames)
+                            {
+                                var monthGroup = domainGroup.Value.ContainsKey(month) ? domainGroup.Value[month] : new List<Report>();
+                                if (monthGroup.Any())
+                                {
+                                    <tr>
+                                        <td class="excel-month" colspan="10">@month</td>
+                                    </tr>
+                                    foreach (var report in monthGroup.OrderBy(r => r.DateEvenement))
+                                    {
+                                        <tr>
+                                            <td></td>
+                                            <td>@report.Reference</td>
+                                            <td>@(report.DateEvenement?.ToString("dd/MM/yyyy") ?? "")</td>
+                                            <td>@report.TypeEvenement</td>
+                                            <td>@report.CodeCategorie</td>
+                                            <td>@report.LieuOccurrence</td>
+                                            <td><div class="description-text">@report.Description</div></td>
+                                            <td>@report.IndiceRisque</td>
+                                            <td>@report.Statut</td>
+                                            <td>
+                                                <div class="action-menu">
+                                                    <button class="action-button">…</button>
+                                                    <div class="action-dropdown">
+                                                        <a href="~/Details/@report.Id">Détails</a>
+                                                        @if (User.IsInRole("Admin"))
+                                                        {
+                                                            <a href="~/Edit/@report.Id">Mettre à jour</a>
+                                                            <form asp-page-handler="Delete" asp-route-id="@report.Id" asp-route-domaineId="@Model.SelectedDomaineId" asp-route-year="@Model.SelectedYear" method="post" style="display:inline;" onsubmit="return confirm('Voulez-vous vraiment supprimer ce rapport ?');">
+                                                                <button type="submit" class="action-delete">Supprimer</button>
+                                                            </form>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                    <tr class="excel-total-row">
+                                        <td colspan="1" class="excel-total-label">Total pour @month :</td>
+                                        <td colspan="8" class="excel-total-value">@monthGroup.Count rapports</td>
+                                        <td></td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td class="excel-month" colspan="10">@month</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td colspan="8" class="text-center text-gray-500">Aucun rapport</td>
+                                        <td></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="excel-total-row">
+                                <td colspan="1" class="excel-total-label">Total global :</td>
+                                <td colspan="8" class="excel-total-value">@domainGroup.Value.Values.Sum(l => l.Count) rapports</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        }
+        @if (!Model.ReportsByDomain.Any())
+        {
+            <div class="domain-section">
+                <h3 class="domain-title">Feuille : @Model.SelectedDomaineName (@Model.SelectedYear)</h3>
+                <div class="table-wrapper">
+                    <table class="excel-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable excel-header" data-sort="Month"></th>
+                                <th class="sortable excel-header" data-sort="Reference">Référence <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="DateEvenement">Date de l' évènement <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="TypeEvenement">Type de l'évènement <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="CodeCategorie">Code Catégorie <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="LieuOccurrence">Lieu Occurrence <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="Description">Description <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="IndiceRisque">Indice de risque <span class="sort-indicator"></span></th>
+                                <th class="sortable excel-header" data-sort="Statut">Statut <span class="sort-indicator"></span></th>
+                                <th class="excel-header">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var month in Model.MonthNames)
+                            {
+                                <tr>
+                                    <td class="excel-month" colspan="10">@month</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="8" class="text-center text-gray-500">Aucun rapport</td>
+                                    <td></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="excel-total-row">
+                                <td colspan="1" class="excel-total-label">Total global :</td>
+                                <td colspan="8" class="excel-total-value">0 rapports</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const headers = document.querySelectorAll('.sortable');
+            let sortField = '@Model.SortField';
+            let sortOrder = '@Model.SortOrder' === 'desc' ? 'desc' : 'asc';
+
+            headers.forEach(header => {
+                header.addEventListener('click', function () {
+                    sortField = this.dataset.sort;
+                    sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+                    const url = new URL(window.location);
+                    url.searchParams.set('sort', sortField);
+                    url.searchParams.set('order', sortOrder);
+                    url.searchParams.set('domaineId', '@Model.SelectedDomaineId');
+                    url.searchParams.set('year', '@Model.SelectedYear');
+                    window.location.href = url.toString();
+                });
+
+                if (header.dataset.sort === sortField) {
+                    const indicator = header.querySelector('.sort-indicator');
+                    indicator.textContent = sortOrder === 'asc' ? ' ↑' : ' ↓';
+                }
+            });
+
+            window.exportAllData = async function () {
+                const year = @Model.SelectedYear;
+                const exportUrl = `/ReportsByDomain?handler=Export&year=${year}`;
+
+                try {
+                    showLoading('export', true);
+
+                    const link = document.createElement('a');
+                    link.href = exportUrl;
+                    link.target = '_blank';
+                    link.download = `export_${year}.xlsx`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showNotification('Export lancé...', 'info');
+                }
+                catch (error) {
+                    console.error('Erreur lors de l\'export:', error);
+                    showNotification('Erreur lors du lancement de l\'export', 'error');
+                }
+                finally {
+                    showLoading('export', false);
+                }
+            };
+
+            window.importData = function () {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.xlsx,.xls';
+                input.onchange = async function (event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('utilisateurId', '1');
+
+                    const antiForgeryToken = getAntiForgeryToken();
+                    if (antiForgeryToken) {
+                        formData.append('__RequestVerificationToken', antiForgeryToken);
+                    }
+
+                    const importUrl = `/ReportsByDomain?handler=Import`;
+
+                    showLoading('import', true);
+                    console.log('Envoi du fichier vers:', importUrl);
+
+                    try {
+                        const response = await fetch(importUrl, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'same-origin'
+                        });
+
+                        console.log('Réponse reçue:', response.status, response.statusText);
+
+                        if (response.ok) {
+                            const contentType = response.headers.get('content-type');
+
+                            if (contentType && contentType.includes('spreadsheetml')) {
+                                const blob = await response.blob();
+                                const url = window.URL.createObjectURL(blob);
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.download = 'import_errors.xlsx';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                                window.URL.revokeObjectURL(url);
+
+                                showNotification('Import terminé avec des erreurs. Vérifiez le fichier téléchargé.', 'warning');
+                            }
+                            else {
+                                const data = await response.json();
+                                console.log('Données JSON:', data);
+                                if (data.success) {
+                                    showNotification('Import réussi !', 'success');
+
+                                    setTimeout(() => {
+                                        window.location.reload();
+                                    }, 1500);
+                                }
+                                else {
+                                    showNotification(data.message || 'Erreur lors de l\'import', 'error');
+                                }
+                            }
+                        }
+                        else {
+                            console.log('Erreur HTTP:', response.status);
+                            try {
+                                const errorData = await response.json();
+                                console.log('Erreur JSON:', errorData);
+                                showNotification(errorData.message || `Erreur HTTP: ${response.status}`, 'error');
+                            } catch {
+                                showNotification(`Erreur HTTP: ${response.status}`, 'error');
+                            }
+                        }
+                    }
+                    catch (error) {
+                        console.error('Erreur lors de l\'import:', error);
+                        showNotification('Erreur de connexion lors de l\'import', 'error');
+                    }
+                    finally {
+                        showLoading('import', false);
+                        input.remove();
+                    }
+                };
+
+                input.click();
+            };
+
+            window.getAntiForgeryToken = function() {
+                let token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                if (!token) {
+                    token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                }
+
+                if (!token) {
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        const [name, value] = cookie.trim().split('=');
+                        if (name === '.AspNetCore.Antiforgery' || name.includes('RequestVerificationToken')) {
+                            token = value;
+                            break;
+                        }
+                    }
+                }
+
+                return token;
+            };
+
+            window.showLoading = function(type, show) {
+                const exportBtn = document.querySelector('button[onclick="exportAllData()"]');
+                const importBtn = document.querySelector('button[onclick="importData()"]');
+
+                if (type === 'export' && exportBtn) {
+                    exportBtn.disabled = show;
+                    exportBtn.innerHTML = show
+                        ? '<i class="fas fa-spinner fa-spin"></i> Export en cours...'
+                        : '<i class="fas fa-download"></i> Exporter';
+                }
+
+                if (type === 'import' && importBtn) {
+                    importBtn.disabled = show;
+                    importBtn.innerHTML = show
+                        ? '<i class="fas fa-spinner fa-spin"></i> Import en cours...'
+                        : '<i class="fas fa-upload"></i> Importer';
+                }
+            };
+
+            window.showNotification = function(message, type = 'info') {
+                document.querySelectorAll('.notification').forEach(n => n.remove());
+
+                const notification = document.createElement('div');
+                notification.className = `notification toast-${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <i class="fas ${getIconForType(type)}"></i>
+                        <span>${message}</span>
+                        <button type="button" class="notification-close">&times;</button>
+                    </div>
+                `;
+
+                const position = type === 'success' ? 'top-right' :
+                    type === 'error' || type === 'warning' ? 'top-left' : 'top-right';
+                notification.classList.add(position);
+
+                document.body.appendChild(notification);
+
+                requestAnimationFrame(() => notification.classList.add('show'));
+
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                });
+
+                if (type !== 'error') {
+                    setTimeout(() => {
+                        if (notification.parentElement) {
+                            notification.classList.remove('show');
+                            setTimeout(() => notification.remove(), 300);
+                        }
+                    }, 6000);
+                }
+            };
+
+            window.getIconForType = function(type) {
+                switch (type) {
+                    case 'success': return 'fa-check-circle';
+                    case 'error': return 'fa-exclamation-circle';
+                    case 'warning': return 'fa-exclamation-triangle';
+                    case 'info': return 'fa-info-circle';
+                    default: return 'fa-info-circle';
+                }
+            };
+
+                        const tableWrappers = document.querySelectorAll('.table-wrapper');
+
+            tableWrappers.forEach(wrapper => {
+                wrapper.setAttribute('tabindex', '0');
+
+                wrapper.addEventListener('keydown', function(e) {
+                    const scrollAmount = 100;
+
+                    switch(e.key) {
+                        case 'ArrowLeft':
+                            e.preventDefault();
+                            wrapper.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowRight':
+                            e.preventDefault();
+                            wrapper.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowUp':
+                            e.preventDefault();
+                            wrapper.scrollBy({ top: -scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowDown':
+                            e.preventDefault();
+                            wrapper.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            wrapper.scrollTo({ left: 0, behavior: 'smooth' });
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            wrapper.scrollTo({ left: wrapper.scrollWidth, behavior: 'smooth' });
+                            break;
+                    }
+                });
+
+                wrapper.addEventListener('focus', function() {
+                    this.style.outline = '2px solid #3b82f6';
+                    this.style.outlineOffset = '-2px';
+                });
+
+                wrapper.addEventListener('blur', function() {
+                    this.style.outline = 'none';
+                });
+            });
+
+        });
+    </script>
+}
+

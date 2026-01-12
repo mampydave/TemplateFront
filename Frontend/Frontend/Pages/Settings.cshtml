@@ -1,0 +1,268 @@
+﻿@page
+@model Frontend.Pages.SettingsModel
+@{
+    ViewData["Title"] = "Configuration";
+}
+
+@Html.AntiForgeryToken()
+
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
+}
+
+<div class="config-container">
+    <div class="config-header">
+        <div class="config-title-section">
+            <h1>
+                <i class="fas fa-cog"></i>
+                Configuration du système
+            </h1>
+            <p class="config-subtitle">Gérez les référentiels et paramètres de l'application</p>
+        </div>
+        <div class="config-actions">
+            @* <button type="button" class="btn btn-outline" onclick="exportAllData()">
+                <i class="fas fa-download"></i>
+                Exporter
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="importData()">
+                <i class="fas fa-upload"></i>
+                Importer
+            </button> *@
+        </div>
+    </div>
+
+    <!-- Barre de recherche globale -->
+    <div class="config-search">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="globalSearch" placeholder="Rechercher dans toutes les configurations..." 
+                   class="search-input" oninput="entityService.handleGlobalSearch(this.value)">
+            <button type="button" class="search-clear" onclick="entityService.clearGlobalSearch()" style="display: none;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="search-filters">
+            <button class="filter-btn active" data-filter="all" onclick="entityService.filterEntities('all')">
+                <i class="fas fa-list"></i>
+                Toutes
+            </button>
+            <button class="filter-btn" data-filter="recent" onclick="entityService.filterEntities('recent')">
+                <i class="fas fa-clock"></i>
+                Récentes
+            </button>
+            <button class="filter-btn" data-filter="favorites" onclick="entityService.filterEntities('favorites')">
+                <i class="fas fa-star"></i>
+                Favoris
+            </button>
+        </div>
+    </div>
+
+    <div class="entities-grid" id="entitiesGrid">
+        @foreach (var entityConfig in Model.EntityConfigurations)
+        {
+            <div class="entity-card" data-entity="@entityConfig.EntityName.ToLower()" 
+                 data-category="@entityConfig.Category" data-last-modified="@entityConfig.LastModified?.ToString("yyyy-MM-dd")">
+                <div class="entity-header">
+                    <div class="entity-icon" style="background: @entityConfig.Color">
+                        <i class="@entityConfig.Icon"></i>
+                    </div>
+                    <div class="entity-info">
+                        <h3>@entityConfig.DisplayName</h3>
+                        <p>@entityConfig.Description</p>
+                        <div class="entity-meta">
+                            <span class="item-count">@entityConfig.ItemCount éléments</span>
+                            <span class="last-modified">
+                                Modifié @(entityConfig.LastModified?.ToString("dd/MM/yyyy") ?? "N/A")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="entity-actions">
+                        <button type="button" class="action-btn" onclick="entityService.toggleFavorite('@entityConfig.EntityName')"
+                                title="Ajouter aux favoris">
+                            <i class="far fa-star"></i>
+                        </button>
+                        <button type="button" class="action-btn" onclick="entityService.openEntityConfig('@entityConfig.EntityName')"
+                                title="Configurer">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="entity-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total</span>
+                        <span class="stat-value">@entityConfig.ItemCount</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Actifs</span>
+                        <span class="stat-value">@entityConfig.ActiveCount</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Récents</span>
+                        <span class="stat-value">@entityConfig.RecentCount</span>
+                    </div>
+                </div>
+                <div class="entity-footer">
+                    <button type="button" class="btn btn-primary btn-sm" 
+                            onclick="entityService.openEntityConfig('@entityConfig.EntityName')">
+                        <i class="fas fa-edit"></i>
+                        Gérer
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal-overlay" id="entityModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="modalTitle">
+                <i id="modalIcon" class="fas fa-cog"></i>
+                <span id="modalEntityName">Configuration</span>
+            </h2>
+            <button type="button" class="modal-close" onclick="entityService.closeEntityModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-content">
+            <div class="entity-toolbar">
+                <div class="toolbar-left">
+                    @if (User.IsInRole("Admin")){
+                        <button type="button" class="btn btn-primary" onclick="entityService.addNewItem()">
+                            <i class="fas fa-plus"></i>
+                            Nouveau
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="entityService.refreshEntityData()" title="Actualiser">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    }
+                </div>
+                <div class="toolbar-center">
+                    <div class="entity-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="entitySearch" placeholder="Rechercher..." 
+                               oninput="entityService.filterEntityItems(this.value)">
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="view-toggle">
+                        <button type="button" class="view-btn active" data-view="list" onclick="entityService.switchView('list')">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        <button type="button" class="view-btn" data-view="grid" onclick="entityService.switchView('grid')">
+                            <i class="fas fa-th"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="entityService.exportEntityData()" title="Exporter">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="entity-items-container">
+                <div class="entity-items list-view" id="entityItemsList">
+                </div>
+
+                <div class="item-form-container" id="itemFormContainer" style="display: none;">
+                    <form id="itemForm" class="item-form">
+                        <input type="hidden" id="itemId" name="Id" value="0">
+                        
+                        <div class="form-group">
+                            <label for="itemName" class="form-label required">
+                                <i class="fas fa-tag"></i>
+                                Nom
+                            </label>
+                            <input type="text" id="itemName" name="Nom" class="form-input" 
+                                   placeholder="Saisissez le nom..." required>
+                            <div class="form-error" id="nameError"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                <span id="submitButtonText">Enregistrer</span>
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="entityService.cancelItemEdit()">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <div class="pagination-container" id="paginationContainer">
+                <div class="pagination-info">
+                    <span id="paginationInfo">0 éléments</span>
+                </div>
+                <div class="pagination-controls" id="paginationControls">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="listItemTemplate">
+    <div class="entity-item" data-id="{{id}}">
+        <div class="item-content">
+            <div class="item-main">
+                <h4 class="item-name">{{nom}}</h4>
+                <p class="item-meta">ID: {{id}}</p>
+            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="item-actions">
+                    <button type="button" class="action-btn" onclick="entityService.editItem({{id}}, '{{nom}}')" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button type="button" class="action-btn delete-btn" onclick="entityService.deleteItem({{id}}, '{{nom}}')" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>                
+            }
+        </div>
+    </div>
+</template>
+
+<template id="gridItemTemplate">
+    <div class="entity-item grid-item" data-id="{{id}}">
+        <div class="grid-item-content">
+            <div class="grid-item-header">
+                <h4>{{nom}}</h4>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="grid-item-actions">
+                        <button type="button" class="action-btn" onclick="entityService.editItem({{id}}, '{{nom}}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="action-btn delete-btn" onclick="entityService.deleteItem({{id}}, '{{nom}}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                }
+            </div>
+            <div class="grid-item-meta">
+                <span>ID: {{id}}</span>
+            </div>
+        </div>
+    </div>
+</template>
+
+<div class="toast-container" id="toastContainer"></div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    <script src="~/js/entity-service.js" asp-append-version="true"></script>
+    <script>
+         window.antiforgeryDisabled = true;
+        const entityConfigs = @Html.Raw(Json.Serialize(Model.EntityConfigurations.ToDictionary(e => e.EntityName, e => new { 
+            displayName = e.DisplayName, 
+            icon = e.Icon, 
+            color = e.Color,
+            apiEndpoint = e.ApiEndpoint
+        })));
+    </script>
+}

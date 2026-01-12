@@ -1,0 +1,333 @@
+﻿@page
+@using System.Text.Json
+@model Frontend.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<header class="page-header">
+    @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportsByDomain" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+    else
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportOfUser" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+
+    <h1 class="page-title">
+        <i class="fas fa-tachometer-alt"></i>
+        Tableau de bord
+    </h1>
+    <p class="page-description">Page pour dashboard</p>
+</header>
+
+<div class="dashboard-container max-w-7xl mx-auto py-8">
+    <div class="filters mb-4">
+        <form method="get" class="flex gap-4 flex-wrap">
+            <div class="form-group">
+                <label for="year">Année :</label>
+                <select id="year" name="year" class="form-control" onchange="this.form.submit()">
+                    @foreach (var year in Model.AvailableYears.OrderByDescending(y => y))
+                    {
+                        <option value="@year" selected="@(year == Model.SelectedYear ? "selected" : null)">@year</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="lieuOccurrence" class="form-label">Lieu Occurrence</label>
+                <input type="text" id="lieuOccurrence" name="lieuOccurrence" value="@Model.LieuOccurrence" class="form-control" placeholder="Entrez le lieu (ex: FMMN)" />
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+    <!-- Section 1: Acceptabilité des Risques par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Acceptabilité des Risques par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-1" class="loading-spinner"></div>
+                <div id="error-message-chart-1" class="error hidden"></div>
+                <div id="chart-container-1" class="chart-container">
+                    <canvas id="acceptabiliteStacked100Chart-1"></canvas>
+                </div>
+                <div id="legend-table-wrapper-1" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-1"></thead>
+                        <tbody id="legend-table-body-1"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 13: Types de Rapport par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Types de Rapport par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-13" class="loading-spinner"></div>
+                <div id="error-message-chart-13" class="error hidden"></div>
+                <div id="chart-container-13" class="chart-container">
+                    <canvas id="typeRapportStacked100Chart-13"></canvas>
+                </div>
+                <div id="legend-table-wrapper-13" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-13"></thead>
+                        <tbody id="legend-table-body-13"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Exploitant par Rapport -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Exploitant</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-4" class="loading-spinner"></div>
+                <div id="error-message-chart-4" class="error hidden"></div>
+                <div id="chart-container-4" class="chart-container">
+                    <canvas id="exploitantBarChart-4"></canvas>
+                </div>
+                <div id="legend-table-wrapper-4" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-4"></thead>
+                        <tbody id="legend-table-body-4"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Événements Sécurité - Répartition par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card full-width-chart-card">
+            <h2>Événements Sécurité - Répartition par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-2" class="loading-spinner"></div>
+                <div id="error-message-chart-2" class="error hidden"></div>
+                <div id="chart-container-2" class="chart-container">
+                    <canvas id="evenementsStacked100Chart-2"></canvas>
+                </div>
+                <div id="legend-table-wrapper-2" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-2"></thead>
+                        <tbody id="legend-table-body-2"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-2 gap-8 mb-8">
+        <!-- Section 3: Événements Sécurité - Graphique Radar -->
+        <section>
+            <div class="chart-card radar-chart">
+                <h2>Événements Sécurité</h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-3" class="loading-spinner"></div>
+                    <div id="error-message-chart-3" class="error hidden"></div>
+                    <div id="chart-container-3" class="chart-container">
+                        <canvas id="evenementsSecuriteRadarChart-3"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="chart-card">
+                <h2>Personnes Concernées</h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-5" class="loading-spinner"></div>
+                    <div id="error-message-chart-5" class="error hidden"></div>
+                    <div id="chart-container-5" class="chart-container">
+                        <canvas id="personnesConcerneesBarChart-5"></canvas>
+                    </div>
+                    <div id="legend-table-wrapper-5" class="legend-table-container hidden">
+                        <table class="legend-table">
+                            <thead id="legend-table-head-5"></thead>
+                            <tbody id="legend-table-body-5"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="grid grid-cols-2 gap-8 mb-8">
+        <!-- Section 6: Rédacteurs (Circulaire) -->
+        <section>
+            <div class="chart-card">
+                <h2>Rédacteurs </h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-6" class="loading-spinner"></div>
+                    <div id="error-message-chart-6" class="error hidden"></div>
+                    <div id="chart-container-6" class="chart-container">
+                        <canvas id="redacteurPieChart-6"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Statut des Événements -->
+        <section>
+            <div class="chart-card">
+                <h2>Statut des Événements</h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-8" class="loading-spinner"></div>
+                    <div id="error-message-chart-8" class="error hidden"></div>
+                    <div id="chart-container-8" class="chart-container">
+                        <canvas id="statutEvenementsPieChart-8"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 10: Types d'Événements Sécurité (Circulaire) -->
+        <section>
+            <div class="chart-card">
+                <h2>Types d'Événements Sécurité </h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-10" class="loading-spinner"></div>
+                    <div id="error-message-chart-10" class="error hidden"></div>
+                    <div id="chart-container-10" class="chart-container">
+                        <canvas id="typeEvenementsSecuritePieChart-10"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 12: Types de Rapport (Circulaire) -->
+        <section>
+            <div class="chart-card">
+                <h2>Types de Rapport </h2>
+                <div class="chart-content-wrapper">
+                    <div id="loading-chart-12" class="loading-spinner"></div>
+                    <div id="error-message-chart-12" class="error hidden"></div>
+                    <div id="chart-container-12" class="chart-container">
+                        <canvas id="typeRapportPieChart-12"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Section 7: Rédacteurs par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Rédacteurs par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-7" class="loading-spinner"></div>
+                <div id="error-message-chart-7" class="error hidden"></div>
+                <div id="chart-container-7" class="chart-container">
+                    <canvas id="redacteursStacked100Chart-7"></canvas>
+                </div>
+                <div id="legend-table-wrapper-7" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-7"></thead>
+                        <tbody id="legend-table-body-7"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 9: Statut des Événements par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Statut des Événements par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-9" class="loading-spinner"></div>
+                <div id="error-message-chart-9" class="error hidden"></div>
+                <div id="chart-container-9" class="chart-container">
+                    <canvas id="statutEvenementsStacked100Chart-9"></canvas>
+                </div>
+                <div id="legend-table-wrapper-9" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-9"></thead>
+                        <tbody id="legend-table-body-9"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 11: Types d'Événements Sécurité par Domaine -->
+    <section class="mb-8">
+        <div class="chart-card">
+            <h2>Types d'Événements Sécurité par Domaine</h2>
+            <div class="chart-content-wrapper">
+                <div id="loading-chart-11" class="loading-spinner"></div>
+                <div id="error-message-chart-11" class="error hidden"></div>
+                <div id="chart-container-11" class="chart-container">
+                    <canvas id="typeEvenementsSecuriteStacked100Chart-11"></canvas>
+                </div>
+                <div id="legend-table-wrapper-11" class="legend-table-container hidden">
+                    <table class="legend-table">
+                        <thead id="legend-table-head-11"></thead>
+                        <tbody id="legend-table-body-11"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const rawData1 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.AcceptabiliteRecapRaw));
+        const rawData2 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.EvenementRecapRaw));
+        const rawData3 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.EvenementRecapRaw));
+        const rawData4 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.OperateurTotalRecap));
+        const rawData5 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.PersonneTotalRecap));
+        const rawData6 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.RedacteurRecapRaw));
+        const rawData7 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.RedacteurRecapRaw));
+        const rawData8 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.StatutRecapRaw));
+        const rawData9 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.StatutRecapRaw));
+        const rawData10 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.TypeEvenementRecapRaw));
+        const rawData11 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.TypeEvenementRecapRaw));
+        const rawData12 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.TypeRapportRecapRaw));
+        const rawData13 = @Html.Raw(JsonSerializer.Serialize(Model.RecapDashboard.TypeRapportRecapRaw));
+    </script>
+    <script src="~/js/acceptabilite-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/chartevenement-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/chartevenementToile-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/exploitant-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/personne-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/redacteur-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/redacteurpardomaine-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/statut-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/statutpardomaine-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/typeevenement-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/typeevenementpardomaine-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/typerapport-dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/typerapportpardomaine-dashboard.js" asp-append-version="true"></script>
+}

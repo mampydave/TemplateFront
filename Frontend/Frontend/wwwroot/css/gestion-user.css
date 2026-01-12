@@ -1,0 +1,652 @@
+﻿:root {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --secondary-color: #6b7280;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --light-bg: #f8fafc;
+    --white: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --border-color: #e5e7eb;
+    --border-radius: 0.75rem;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+.user-management-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+    .user-management-page .page-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+        color: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .user-management-page .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .user-management-page .breadcrumb-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        transition: var(--transition);
+    }
+
+        .user-management-page .breadcrumb-link:hover {
+            color: white;
+        }
+
+    .user-management-page .breadcrumb-separator {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+    }
+
+    .user-management-page .breadcrumb-current {
+        color: white;
+        font-weight: 500;
+    }
+
+    .user-management-page .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-management-page .page-description {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .user-management-page .form-container {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    .user-management-page .step-content {
+        padding: 2rem;
+    }
+
+    .user-management-page .step-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .user-management-page .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .user-management-page .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+        .user-management-page .form-label i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+    .user-management-page .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        transition: var(--transition);
+        background: var(--white);
+    }
+
+        .user-management-page .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .user-management-page .form-control::placeholder {
+            color: var(--text-secondary);
+        }
+
+    .user-management-page .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-management-page .users-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        align-items: start;
+    }
+
+    .user-management-page .user-card {
+        background: var(--white);
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        word-wrap: break-word;
+    }
+
+        .user-management-page .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+    .user-management-page .user-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        min-height: 3rem;
+    }
+
+    .user-management-page .user-avatar {
+        width: 3rem;
+        height: 3rem;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+    }
+
+    .user-management-page .user-info {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .user-management-page .user-name {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.3;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-height: 2.6em;
+    }
+
+    .user-management-page .user-matricule {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .user-management-page .user-status {
+        flex-shrink: 0;
+        margin-left: auto;
+        align-self: flex-start;
+    }
+
+    .user-management-page .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        white-space: nowrap;
+        min-width: fit-content;
+    }
+
+    .user-management-page .status-active {
+        background: #d1fae5;
+        color: var(--success-color);
+    }
+
+    .user-management-page .status-inactive {
+        background: #fee2e2;
+        color: var(--danger-color);
+    }
+
+    .user-management-page .user-details {
+        margin-bottom: 1rem;
+    }
+
+    .user-management-page .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+        .user-management-page .detail-item i {
+            color: var(--primary-color);
+            width: 1rem;
+            text-align: center;
+        }
+
+    .user-management-page .user-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .user-management-page .btn-action {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: none;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    .user-management-page .btn-edit {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .user-management-page .btn-edit:hover {
+            background: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+    .user-management-page .btn-activate {
+        background: var(--success-color);
+        color: white;
+    }
+
+        .user-management-page .btn-activate:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+
+    .user-management-page .btn-deactivate {
+        background: var(--danger-color);
+        color: white;
+    }
+
+        .user-management-page .btn-deactivate:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+    .user-management-page .alert {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .user-management-page .alert-success {
+        background: #d1fae5;
+        color: var(--success-color);
+        border: 1px solid #a7f3d0;
+    }
+
+    .user-management-page .alert-danger {
+        background: #fef2f2;
+        color: var(--danger-color);
+        border: 1px solid #fecaca;
+    }
+
+    .user-management-page .empty-state {
+        text-align: center;
+        color: var(--text-secondary);
+        font-style: italic;
+        padding: 2rem;
+    }
+
+    .user-management-page .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+    }
+
+        .user-management-page .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+    .user-management-page .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .user-management-page .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .user-management-page .btn-primary.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+    .user-management-page .btn-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .user-management-page .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+    .user-management-page .input-wrapper {
+        position: relative;
+    }
+
+    .user-management-page .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+        .user-management-page .password-toggle i {
+            color: var(--text-secondary);
+        }
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+    .modal.show {
+        display: block;
+    }
+
+    .modal .modal-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2001;
+    }
+
+    .modal .modal-dialog {
+        position: relative;
+        margin: 2rem auto;
+        max-width: 1000px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        z-index: 2002;
+        background: var(--white);
+    }
+
+    .modal .modal-content {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .modal .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--light-bg);
+    }
+
+    .modal .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .modal .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: var(--transition);
+    }
+
+        .modal .close-btn:hover {
+            color: var(--text-primary);
+            background: var(--border-color);
+        }
+
+    .modal .modal-body {
+        padding: 2rem;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid var(--border-color);
+        background: var(--light-bg);
+    }
+
+    .modal .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .modal .modal-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .modal .modal-body::-webkit-scrollbar-track {
+        background: var(--light-bg);
+        border-radius: 3px;
+    }
+
+    .modal .modal-body::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 3px;
+    }
+
+        .modal .modal-body::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+.user-management-page .loading-spinner {
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid #ffffff;
+    border-radius: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    animation: spin 1s linear infinite;
+}
+
+.user-management-page .user-name[title] {
+    cursor: help;
+}
+
+    .user-management-page .user-name[title]:hover {
+        position: relative;
+    }
+
+.user-management-page .user-card:hover .user-name {
+    color: var(--primary-color);
+    transition: color 0.3s ease;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .user-management-page {
+        padding: 0 0.5rem;
+    }
+
+        .user-management-page .page-header {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-management-page .page-title {
+            font-size: 1.5rem;
+        }
+
+        .user-management-page .step-content {
+            padding: 1rem;
+        }
+
+        .user-management-page .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .user-management-page .users-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .user-management-page .user-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+        }
+
+        .user-management-page .user-avatar {
+            margin-top: 0;
+        }
+
+        .user-management-page .user-info {
+            width: 100%;
+            text-align: center;
+            overflow: visible;
+        }
+
+        .user-management-page .user-name {
+            font-size: 1rem;
+            -webkit-line-clamp: 3;
+            max-height: 3.9em;
+            text-align: center;
+        }
+
+        .user-management-page .user-matricule {
+            text-align: center;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            word-break: break-all;
+        }
+
+        .user-management-page .user-status {
+            margin-left: 0;
+            align-self: center;
+        }
+
+        .user-management-page .user-actions {
+            justify-content: center;
+        }
+}
+
+@media (max-width: 480px) {
+    .user-management-page .user-header {
+        gap: 0.5rem;
+    }
+
+    .user-management-page .user-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1rem;
+    }
+
+    .user-management-page .user-name {
+        font-size: 0.95rem;
+        line-height: 1.2;
+    }
+
+    .user-management-page .user-matricule {
+        font-size: 0.85rem;
+    }
+
+    .user-management-page .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+}

@@ -1,0 +1,376 @@
+﻿@page "{id:int}"
+@using System.Text.Json
+@using Frontend.Models
+@model Frontend.Pages.DetailsModel
+@{
+    ViewData["Title"] = "Détails du Rapport";
+}
+@section Styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/details.css" asp-append-version="true" />
+}
+
+@if (TempData["Success"] as bool? == true)
+{
+    var message = TempData["Message"] as string ?? "Opération réussie.";
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succès !</strong> @message
+        @{
+            var emailJson = TempData["EmailStatus"] as string;
+            var warningsJson = TempData["Warnings"] as string;
+            if (!string.IsNullOrEmpty(emailJson))
+            {
+                var emailStatus = JsonSerializer.Deserialize<EmailStatusDto>(emailJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (emailStatus != null)
+                {
+                    if (!emailStatus.Success || emailStatus.SuccessfulRecipients < emailStatus.TotalRecipients)
+                    {
+                        <hr />
+                        <div class="alert alert-warning">
+                            <strong>Notification email :</strong>
+                            @if (emailStatus.Success)
+                            {
+                                <span>Partielle (@emailStatus.SuccessfulRecipients/@emailStatus.TotalRecipients envoyés).</span>
+                            }
+                            else
+                            {
+                                <span>Échouée (@emailStatus.ErrorMessage).</span>
+                            }
+                            @if (emailStatus.FailedRecipients?.Any() == true)
+                            {
+                                <ul>
+                                    @foreach (var failed in emailStatus.FailedRecipients)
+                                    {
+                                        <li>@failed (vérifiez l'adresse)</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <small class="text-success">Tous les emails de notification ont été envoyés.</small>
+                    }
+                }
+            }
+            if (!string.IsNullOrEmpty(warningsJson))
+            {
+                var warnings = JsonSerializer.Deserialize<List<string>>(warningsJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (warnings?.Any() == true)
+                {
+                    <hr />
+                    <ul class="list-unstyled">
+                        @foreach (var warning in warnings)
+                        {
+                            <li class="text-warning">@warning</li>
+                        }
+                    </ul>
+                }
+            }
+        }
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<header class="page-header">
+    @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportsByDomain" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+    else
+    {
+        <nav class="breadcrumb-nav">
+            <a href="/ReportOfUser" class="breadcrumb-link">
+                <i class="fas fa-home"></i>
+                Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Mis à jour</span>
+        </nav>
+    }
+    <h1 class="page-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        Détails
+    </h1>
+    <p class="page-description">Détails du Rapport</p>
+</header>
+
+<div class="main-content">
+    @if (!string.IsNullOrEmpty((string) TempData["message"]))
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <span class="block sm:inline">@TempData["message"]</span>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="validation-error">
+            <i class="fas fa-exclamation-triangle"></i>
+            @Model.ErrorMessage
+        </div>
+    }
+    else if (Model.Report != null)
+    {
+        <div class="details-section">
+
+            <section>
+                <h3>
+                    <i class="fas fa-info-circle"></i>
+                    Informations Générales
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Référence</span>
+                        <span class="value">@(Model.Report.Reference ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Date du rapport</span>
+                        <span class="value">@(Model.Report.DateRapport?.ToString("dd/MM/yyyy") ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Type de rapport</span>
+                        <span class="value">@(Model.Report.TypeRapport?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Référence de la notification</span>
+                        <span class="value">@(Model.Report.RefNotification ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Date de l'évènement</span>
+                        <span class="value">@(Model.Report.DateEvenement?.ToString("dd/MM/yyyy") ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Type de l'évènement</span>
+                        <span class="value">@(Model.Report.TypeEvenement?.Nom ?? "")</span>
+                    </div>
+                </div>
+            </section>
+
+
+            <section>
+                <h3>
+                    <i class="fas fa-clipboard-list"></i>
+                    Détails de l'Évènement
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Description de l'évènement</span>
+                        <span class="description-text">@(Model.Report.Description ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Causes probables</span>
+                        <span class="value">@(Model.Report.CausesProbables ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Dangers identifiés</span>
+                        <span class="value">@(Model.Report.DangersIdentifies ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Code Catégorie</span>
+                        <span class="value">@(Model.Report.CodeCategorie?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <span class="label">Lieu de l'occurrence ou FIR</span>
+                        <span class="value">@(Model.Report.LieuOccurrence ?? "")</span>
+                    </div>
+                </div>
+            </section>
+
+
+            <section>
+                <h3>
+                    <i class="fas fa-users"></i>
+                    Personnes et Matériels
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Rédacteur</span>
+                        <span class="value">@(Model.Report.Redacteur?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Opérateur concerné</span>
+                        <span class="value">@(Model.Report.OperateurConcerne?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Autres opérateurs concernés</span>
+                        <span class="value">@(Model.Report.AutresOperateurs != null && Model.Report.AutresOperateurs.Any() ? string.Join(", ", Model.Report.AutresOperateurs.Select(o => o.Nom)) : "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Personne principale concernée</span>
+                        <span class="value">@(Model.Report.PersonnePrincipale?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Autres personnes concernées</span>
+                        <span class="value">@(Model.Report.AutresPersonnes != null && Model.Report.AutresPersonnes.Any() ? string.Join(", ", Model.Report.AutresPersonnes.Select(p => p.Nom)) : "")</span>
+                    </div>
+                </div>
+
+
+                @if (Model.MaterielCategories != null && Model.MaterielCategories.Any())
+                {
+                    <div class="materiel-section">
+                        <h4>
+                            <i class="fas fa-tools"></i>
+                            Matériels concernés
+                        </h4>
+                        <div class="materiel-grid">
+                            @foreach (var category in Model.MaterielCategories)
+                            {
+                                var materielDetails = Model.Report.Materiels?.Where(m => m.MaterielCategorie?.Nom == category.Nom).Select(m => m.ValeurDetail).Where(v => !string.IsNullOrWhiteSpace(v)) ?? new List<string>();
+
+                                <div class="materiel-item">
+                                    <div class="category-title">@category.Nom</div>
+                                    <div class="category-values">@(materielDetails.Any() ? string.Join(", ", materielDetails) : "")</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section>
+                <h3>
+                    <i class="fas fa-chart-line"></i>
+                    Analyse et Actions
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Phase du vol</span>
+                        <span class="value">@(Model.Report.PhaseVol?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Indice de risque</span>
+                        <span class="value">
+                            @if (Model.Report.IndiceRisque != null)
+                            {
+                                <span class="status-indicator status-@(Model.Report.IndiceRisque.Couleur?.NomCouleur?.ToLower() ?? "default")">
+                                    @Model.Report.IndiceRisque.Nom
+                                    @* @if (!string.IsNullOrEmpty(Model.Report.IndiceRisque.Couleur?.NomCouleur))
+                                    {
+                                        <small>(@Model.Report.IndiceRisque.Couleur.NomCouleur)</small>
+                                    } *@
+                                </span>
+                            }
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Acceptabilité</span>
+                        <span class="value">@(Model.Report.Acceptabilite?.Nom ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Statut</span>
+                        <span class="value">
+                            @if (!string.IsNullOrEmpty(Model.Report.Statut?.Nom))
+                            {
+                                var statutClass = Model.Report.Statut.Nom.ToLower() switch
+                                {
+                                    "open" => "status-ouvert",
+                                    "closed" or "ferme" => "status-ferme",
+                                    "pending" => "status-attente",
+                                    _ => "status-default"
+                                };
+                                <span class="status-indicator @statutClass">@Model.Report.Statut.Nom</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Actions de l'exploitant</span>
+                        <span class="description-text">@(Model.Report.ActionsExploitant ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Échéance pour recueil des actions</span>
+                        <span class="value">@(Model.Report.EcheanceActionsExploitant?.ToString("dd/MM/yyyy") ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Actions de l'Autorité</span>
+                        <span class="description-text">@(Model.Report.ActionsAutorite ?? "")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Traitement au niveau du PNS</span>
+                        <span class="description-text">@(Model.Report.TraitementPns ?? "")</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3>Aucun rapport disponible</h3>
+            <p>Les détails du rapport ne sont pas disponibles pour le moment.</p>
+            @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+            {
+                <a href="/ReportsByDomain" class="breadcrumb-link">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour au Rapport
+                </a>
+            }
+            else
+            {
+                <a href="/ReportOfUser" class="breadcrumb-link">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour au Rapport
+                </a>
+            }
+
+        </div>
+    }
+</div>
+@section Scripts {
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+       
+        const sections = document.querySelectorAll('section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        sections.forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+
+        const valueElements = document.querySelectorAll('.value');
+        valueElements.forEach(element => {
+            if (element.scrollWidth > element.clientWidth) {
+                element.title = element.textContent;
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,123 @@
+﻿@page
+@using Frontend.Models
+@using System.Text.Json
+@model Frontend.Pages.ActionOfUserModel
+@{
+    ViewData["Title"] = "Mettre à jour les actions d'un rapport";
+}
+
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/create-report.css" asp-append-version="true" />
+}
+
+
+<header class="page-header">
+    <nav class="breadcrumb-nav">
+        <a href="/Dashboard" class="breadcrumb-link">
+            <i class="fas fa-home"></i>
+            Tableau de bord
+        </a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Ajouter actions</span>
+    </nav>
+    <h1 class="page-title">
+        <i class="fas fa-plus-circle"></i>
+        Ajouter actions
+    </h1>
+    <p class="page-description">Formulaire de déclaration des actions</p>
+
+</header>
+
+
+<div class="main-content container mx-auto px-4 mt-8">
+    
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <span class="block sm:inline">@Model.ErrorMessage</span>
+        </div>
+    }
+
+    <div class="form-container mb-6 p-6 bg-white rounded-lg shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Sélectionner un rapport</h2>
+        <div class="form-group">
+            <label for="report-reference-select" class="block text-sm font-medium text-gray-700">Référence du rapport</label>
+            <select id="report-reference-select" name="id" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                <option value="">-- Sélectionner une référence --</option>
+                @if (Model.References != null)
+                {
+                    foreach (var item in Model.References)
+                    {
+                        <option value="@item.Value" selected="@(Model.SelectedReportId.HasValue && Model.SelectedReportId.Value.ToString() == item.Value)">@item.Text</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="form-container p-6 bg-white rounded-lg shadow-md">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Actions pour le rapport</h2>
+        <form method="post" class="space-y-4">
+            <input type="hidden" name="id" id="report-id" />
+            <div class="form-group">
+                <label asp-for="Actions.ActionsExploitant" class="form-label block text-sm font-medium text-gray-700">
+                    <i class="fas fa-wrench mr-2"></i>
+                    Actions de l'exploitant
+                </label>
+                <textarea asp-for="Actions.ActionsExploitant" id="actions-exploitant" class="form-control mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2" rows="4" placeholder="Décrivez les actions prises par l'exploitant..."></textarea>
+                <span asp-validation-for="Actions.ActionsExploitant" class="validation-error text-red-500 text-sm mt-1"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Actions.ActionsAutorite" class="form-label block text-sm font-medium text-gray-700">
+                    <i class="fas fa-gavel mr-2"></i>
+                    Actions de l'autorité
+                </label>
+                <textarea asp-for="Actions.ActionsAutorite" id="actions-autorite" class="form-control mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2" rows="4" placeholder="Décrivez les actions de l'autorité compétente..."></textarea>
+                <span asp-validation-for="Actions.ActionsAutorite" class="validation-error text-red-500 text-sm mt-1"></span>
+            </div>
+            <button type="submit" id="submit-button" class="w-full inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200 disabled:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Envoyer
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script asp-append-version="true">
+        document.addEventListener('DOMContentLoaded', function () {
+            const referenceSelect = document.getElementById('report-reference-select');
+            const reportIdInput = document.getElementById('report-id');
+            const actionsExploitant = document.getElementById('actions-exploitant');
+            const actionsAutorite = document.getElementById('actions-autorite');
+            const submitButton = document.getElementById('submit-button');
+            const actionForm = document.querySelector('form');
+
+
+            if (referenceSelect && reportIdInput) {
+                reportIdInput.value = referenceSelect.value;
+                referenceSelect.addEventListener('change', function () {
+                    reportIdInput.value = this.value;
+                });
+            }
+
+            function updateSubmitButtonState() {
+                const exploitantValue = actionsExploitant.value.trim();
+                const autoriteValue = actionsAutorite.value.trim();
+                submitButton.disabled = !(exploitantValue || autoriteValue);
+            }
+
+            if (actionsExploitant && actionsAutorite && submitButton) {
+                actionsExploitant.addEventListener('input', updateSubmitButtonState);
+                actionsAutorite.addEventListener('input', updateSubmitButtonState);
+                
+                updateSubmitButtonState();
+            }
+            actionForm.addEventListener('submit', () => {
+                submitButton.disabled = true;
+                submitButton.innerHTML = `<span class="loading-spinner"></span> <span class="ml-2">Envoyer...</span>`;
+            });
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

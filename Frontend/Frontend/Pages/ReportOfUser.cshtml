@@ -1,0 +1,265 @@
+﻿@page
+@using Frontend.Models
+@model Frontend.Pages.ReportOfUserModel
+@{
+    ViewData["Title"] = "Rapports que concerne l'utilisateur";
+}
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="~/css/reports-by-domain.css" asp-append-version="true" />
+}
+
+
+<header class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-home"></i>
+        Suivi des Rapports
+    </h1>
+    <p class="page-description">Rapports de l'utilisateur</p>
+</header>
+
+<div class="main-content">
+    <div class="filters mb-4">
+        <form method="get" class="flex gap-4 flex-wrap">
+            <div>
+                <label for="year" class="form-label">Année</label>
+                <select id="year" name="year" class="form-control" onchange="this.form.submit()">
+                    @for (int y = DateTime.Now.Year + 5; y >= 2010; y--)
+                    {
+                        <option value="@y" selected="@(y == Model.SelectedYear)">@y</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="codeCategorieId" class="form-label">Code Catégorie</label>
+                <select id="codeCategorieId" name="codeCategorieId" asp-for="SelectedCodeCategorieId" asp-items="Model.CodeCategories" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toutes les catégories</option>
+                </select>
+            </div>
+            <div>
+                <label for="statutId" class="form-label">Statut</label>
+                <select id="statutId" name="statutId" asp-for="SelectedStatutId" asp-items="Model.Statuts" class="form-control" onchange="this.form.submit()">
+                    <option value="">Tous les statuts</option>
+                </select>
+            </div>
+            <div>
+                <label for="lieuOccurrence" class="form-label">Lieu Occurrence</label>
+                <input type="text" id="lieuOccurrence" name="lieuOccurrence" value="@Model.LieuOccurrence" class="form-control" placeholder="Entrez le lieu (ex: FMMN)" />
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="validation-error">@Model.ErrorMessage</div>
+    }
+
+
+    @foreach (var domainGroup in Model.ReportsOfUser.OrderBy(g => g.Key))
+    {
+        <div class="domain-section">
+            <h3 class="domain-title">Feuille : @domainGroup.Key (@Model.SelectedYear)</h3>
+            <div class="table-wrapper">
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable excel-header" data-sort="Month"></th>
+                            <th class="sortable excel-header" data-sort="Reference">Référence <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="DateEvenement">Date de l' évènement <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="TypeEvenement">Type de l'évènement <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="CodeCategorie">Code Catégorie <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="LieuOccurrence">Lieu Occurrence <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="Description">Description <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="IndiceRisque">Indice de risque <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="Statut">Statut <span class="sort-indicator"></span></th>
+                            <th class="excel-header">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var month in Model.MonthNames)
+                        {
+                            var monthGroup = domainGroup.Value.ContainsKey(month) ? domainGroup.Value[month] : new List<Report>();
+                            if (monthGroup.Any())
+                            {
+                                <tr>
+                                    <td class="excel-month" colspan="10">@month</td>
+                                </tr>
+                                foreach (var report in monthGroup.OrderBy(r => r.DateEvenement))
+                                {
+                                    <tr>
+                                        <td></td>
+                                        <td>@report.Reference</td>
+                                        <td>@(report.DateEvenement?.ToString("dd/MM/yyyy") ?? "")</td>
+                                        <td>@report.TypeEvenement</td>
+                                        <td>@report.CodeCategorie</td>
+                                        <td>@report.LieuOccurrence</td>
+                                        <td><div class="description-text">@report.Description</div></td>
+                                        <td>@report.IndiceRisque</td>
+                                        <td>@report.Statut</td>
+                                        <td>
+                                            <div class="action-menu">
+                                                <button class="action-button">…</button>
+                                                <div class="action-dropdown">
+                                                    <a href="~/Details/@report.Id">Détails</a>
+                                                    <a href="~/ActionOfUser?id=@report.Id">Apporter action</a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="excel-total-row">
+                                    <td colspan="1" class="excel-total-label">Total pour @month :</td>
+                                    <td colspan="8" class="excel-total-value">@monthGroup.Count rapports</td>
+                                    <td></td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td class="excel-month" colspan="10">@month</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="8" class="text-center text-gray-500">Aucun rapport</td>
+                                    <td></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="excel-total-row">
+                            <td colspan="1" class="excel-total-label">Total global :</td>
+                            <td colspan="8" class="excel-total-value">@domainGroup.Value.Values.Sum(l => l.Count) rapports</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+    }
+    @if (!Model.ReportsOfUser.Any())
+    {
+        <div class="domain-section">
+            <h3 class="domain-title">Feuille : (@Model.SelectedYear)</h3>
+            <div class="table-wrapper">
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable excel-header" data-sort="Month"></th>
+                            <th class="sortable excel-header" data-sort="Reference">Référence <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="DateEvenement">Date de l' évènement <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="TypeEvenement">Type de l'évènement <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="CodeCategorie">Code Catégorie <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="LieuOccurrence">Lieu Occurrence <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="Description">Description <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="IndiceRisque">Indice de risque <span class="sort-indicator"></span></th>
+                            <th class="sortable excel-header" data-sort="Statut">Statut <span class="sort-indicator"></span></th>
+                            <th class="excel-header">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var month in Model.MonthNames)
+                        {
+                            <tr>
+                                <td class="excel-month" colspan="10">@month</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td colspan="8" class="text-center text-gray-500">Aucun rapport</td>
+                                <td></td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="excel-total-row">
+                            <td colspan="1" class="excel-total-label">Total global :</td>
+                            <td colspan="8" class="excel-total-value">0 rapports</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const headers = document.querySelectorAll('.sortable');
+            let sortField = '@Model.SortField';
+            let sortOrder = '@Model.SortOrder' === 'desc' ? 'desc' : 'asc';
+
+            headers.forEach(header => {
+                header.addEventListener('click', function () {
+                    sortField = this.dataset.sort;
+                    sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+                    const url = new URL(window.location);
+                    url.searchParams.set('sort', sortField);
+                    url.searchParams.set('order', sortOrder);
+                    url.searchParams.set('year', '@Model.SelectedYear');
+                    window.location.href = url.toString();
+                });
+
+                if (header.dataset.sort === sortField) {
+                    const indicator = header.querySelector('.sort-indicator');
+                    indicator.textContent = sortOrder === 'asc' ? ' ↑' : ' ↓';
+                }
+            });
+
+            const tableWrappers = document.querySelectorAll('.table-wrapper');
+
+            tableWrappers.forEach(wrapper => {
+                wrapper.setAttribute('tabindex', '0');
+
+                 wrapper.addEventListener('keydown', function(e) {
+                    const scrollAmount = 100;
+
+                    switch(e.key) {
+                        case 'ArrowLeft':
+                            e.preventDefault();
+                            wrapper.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowRight':
+                            e.preventDefault();
+                            wrapper.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowUp':
+                            e.preventDefault();
+                            wrapper.scrollBy({ top: -scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'ArrowDown':
+                            e.preventDefault();
+                            wrapper.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            wrapper.scrollTo({ left: 0, behavior: 'smooth' });
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            wrapper.scrollTo({ left: wrapper.scrollWidth, behavior: 'smooth' });
+                            break;
+                    }
+                });
+
+                wrapper.addEventListener('focus', function() {
+                    this.style.outline = '2px solid #3b82f6';
+                    this.style.outlineOffset = '-2px';
+                });
+
+                wrapper.addEventListener('blur', function() {
+                    this.style.outline = 'none';
+                });
+            });
+        });
+    </script>
+}

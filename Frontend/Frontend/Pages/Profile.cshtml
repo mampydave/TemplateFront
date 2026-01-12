@@ -1,0 +1,400 @@
+﻿@page
+@model Frontend.Pages.ProfileModel
+@{
+    ViewData["Title"] = "Mon Profil";
+}
+
+@section styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar-section">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">@Model.Utilisateur.Nom @Model.Utilisateur.Prenom</h1>
+                <p class="profile-matricule">Matricule: @Model.Utilisateur.Matricule</p>
+                <span class="profile-status">
+                    <i class="fas fa-circle status-online"></i>
+                    Connecté
+                </span>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <button type="button" class="btn btn-outline" id="editModeBtn" onclick="toggleEditMode()">
+                <i class="fas fa-edit"></i>
+                <span>Modifier</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showTab('security')">
+                <i class="fas fa-key"></i>
+                <span>Changer le mot de passe</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="profile-tabs">
+        <button class="tab-btn active" onclick="showTab('personal')">
+            <i class="fas fa-user"></i>
+            Informations personnelles
+        </button>
+        <button class="tab-btn" onclick="showTab('security')">
+            <i class="fas fa-shield-alt"></i>
+            Sécurité
+        </button>
+        <button class="tab-btn" onclick="showTab('activity')">
+            <i class="fas fa-history"></i>
+            Activité récente
+        </button>
+    </div>
+
+    <div class="profile-content">
+        <!-- Onglet Informations personnelles -->
+        <div id="personal-tab" class="tab-content active">
+            <div class="profile-card">
+                <div class="card-header">
+                    <h2>
+                        <i class="fas fa-id-card"></i>
+                        Informations personnelles
+                    </h2>
+                    <p class="card-subtitle">Gérez vos informations de profil</p>
+                </div>
+
+                <form method="post" asp-page-handler="UpdateProfile" class="profile-form">
+                    <input type="hidden" asp-for="Utilisateur.Id" />
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Utilisateur.Matricule" class="form-label">
+                                <i class="fas fa-id-badge"></i>
+                                Matricule
+                            </label>
+                            <input asp-for="Utilisateur.Matricule" class="form-input" readonly />
+                            <small class="form-help">Le matricule ne peut pas être modifié</small>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Utilisateur.Email" class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input asp-for="Utilisateur.Email" class="form-input edit-mode-field" />
+                            <span asp-validation-for="Utilisateur.Email" class="validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Utilisateur.Nom" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nom
+                            </label>
+                            <input asp-for="Utilisateur.Nom" class="form-input edit-mode-field" />
+                            <span asp-validation-for="Utilisateur.Nom" class="validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Utilisateur.Prenom" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Prénom
+                            </label>
+                            <input asp-for="Utilisateur.Prenom" class="form-input edit-mode-field" />
+                            <span asp-validation-for="Utilisateur.Prenom" class="validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions" id="profileActions" style="display: none;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Enregistrer les modifications
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="cancelEdit()">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Statistiques utilisateur -->
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <span class="stat-number">@Model.Statistics.ReportsCreated</span>
+                                <span class="stat-label">Rapports créés</span>
+                            }
+                            else
+                            {
+                                <span class="stat-number">@Model.Statistics.ReportsInvolved</span>
+                                <span class="stat-label">Rapports concernés</span>
+                            }
+
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">@Model.Statistics.ActiveActions</span>
+                            <span class="stat-label">Actions en cours</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-number">@Model.Statistics.DaysActive</span>
+                            <span class="stat-label">Jours d'activité</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Sécurité -->
+        <div id="security-tab" class="tab-content">
+            <div class="profile-card">
+                <div class="card-header">
+                    <h2>
+                        <i class="fas fa-shield-alt"></i>
+                        Sécurité du compte
+                    </h2>
+                    <p class="card-subtitle">Gérez la sécurité de votre compte</p>
+                </div>
+
+                <form method="post" asp-page-handler="ChangePassword" class="profile-form">
+                    <input type="hidden" asp-for="Utilisateur.Id" />
+
+                    <div class="security-section">
+                        <h3>Changer le mot de passe</h3>
+                        @* <div class="form-group">
+                            <label asp-for="PasswordInput.CurrentPassword" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Mot de passe actuel
+                            </label>
+                            <div class="password-input">
+                                <input asp-for="PasswordInput.CurrentPassword" type="password" class="form-input" />
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="PasswordInput.CurrentPassword" class="validation-error"></span>
+                        </div> *@
+
+                        <div class="form-group">
+                            <label asp-for="PasswordInput.NewPassword" class="form-label">
+                                <i class="fas fa-key"></i>
+                                Nouveau mot de passe
+                            </label>
+                            <div class="password-input">
+                                <input asp-for="PasswordInput.NewPassword" type="password" class="form-input" />
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="PasswordInput.NewPassword" class="validation-error"></span>
+                            <div class="password-strength" id="passwordStrength"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PasswordInput.ConfirmPassword" class="form-label">
+                                <i class="fas fa-check-double"></i>
+                                Confirmer le nouveau mot de passe
+                            </label>
+                            <div class="password-input">
+                                <input asp-for="PasswordInput.ConfirmPassword" type="password" class="form-input" />
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="PasswordInput.ConfirmPassword" class="validation-error"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Changer le mot de passe
+                        </button>
+                    </div>
+                </form>
+
+                <div class="security-info">
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <strong>Dernière connexion</strong>
+                            <span>@Model.Statistics.LastLoginDate.ToString("dd/MM/yyyy à HH:mm")</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <strong>Mot de passe modifié</strong>
+                            <span>@Model.Statistics.PasswordLastChanged.ToString("dd/MM/yyyy à HH:mm")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Activité récente -->
+        <div id="activity-tab" class="tab-content">
+            <div class="profile-card">
+                <div class="card-header">
+                    <h2>
+                        <i class="fas fa-history"></i>
+                        Activité récente
+                    </h2>
+                    <p class="card-subtitle">Vos dernières actions dans l'application</p>
+                </div>
+
+                <div class="activity-list">
+                    @foreach (var activity in Model.RecentActivities)
+                    {
+                        <div class="activity-item">
+                            <div class="activity-icon @activity.GetActivityClass()">
+                                <i class="@activity.Icon"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>@activity.Title</h4>
+                                <p>@activity.Description</p>
+                                <span class="activity-time">@activity.GetTimeAgo(DateTime.Now)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="load-more">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-chevron-down"></i>
+                        Voir plus d'activités
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.SuccessMessage != null)
+{
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        @Model.SuccessMessage
+    </div>
+}
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-error">
+        <i class="fas fa-exclamation-triangle"></i>
+        @Model.ErrorMessage
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let editMode = false;
+
+        function toggleEditMode() {
+            editMode = !editMode;
+            const editFields = document.querySelectorAll('.edit-mode-field');
+            const actions = document.getElementById('profileActions');
+            const editBtn = document.getElementById('editModeBtn');
+
+            if (editMode) {
+                editFields.forEach(field => field.removeAttribute('readonly'));
+                actions.style.display = 'flex';
+                editBtn.innerHTML = '<i class="fas fa-times"></i><span>Annuler</span>';
+                editBtn.classList.add('editing');
+            } else {
+                editFields.forEach(field => field.setAttribute('readonly', 'readonly'));
+                actions.style.display = 'none';
+                editBtn.innerHTML = '<i class="fas fa-edit"></i><span>Modifier</span>';
+                editBtn.classList.remove('editing');
+            }
+        }
+
+        function cancelEdit() {
+            toggleEditMode();
+            location.reload();
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function togglePasswordVisibility(button) {
+            const input = button.previousElementSibling;
+            const icon = button.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        document.querySelector('input[name="PasswordInput.NewPassword"]')?.addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthBar = document.getElementById('passwordStrength');
+
+            if (password.length === 0) {
+                strengthBar.innerHTML = '';
+                return;
+            }
+
+            let strength = 0;
+            let feedback = [];
+
+            if (password.length >= 8) strength++;
+            else feedback.push('Au moins 8 caractères');
+
+            if (/[a-z]/.test(password)) strength++;
+            else feedback.push('Une minuscule');
+
+            if (/[A-Z]/.test(password)) strength++;
+            else feedback.push('Une majuscule');
+
+            if (/\d/.test(password)) strength++;
+            else feedback.push('Un chiffre');
+
+            if (/[^a-zA-Z\d]/.test(password)) strength++;
+            else feedback.push('Un caractère spécial');
+
+            const levels = ['Très faible', 'Faible', 'Moyen', 'Fort', 'Très fort'];
+            const colors = ['#ef4444', '#f59e0b', '#eab308', '#10b981', '#059669'];
+
+            strengthBar.innerHTML = `
+                <div class="strength-bar">
+                    <div class="strength-fill" style="width: ${(strength / 5) * 100}%; background: ${colors[strength - 1] || colors[0]}"></div>
+                </div>
+                <div class="strength-text" style="color: ${colors[strength - 1] || colors[0]}">
+                    ${levels[strength - 1] || levels[0]}
+                    ${feedback.length > 0 ? ' - Manque: ' + feedback.join(', ') : ''}
+                </div>
+            `;
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.profile-container').classList.add('animate-in');
+        });
+
+    </script>
+}

@@ -1,0 +1,216 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Frontend</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Frontend.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <img src="~/images/logo.png" alt="Gestion Rapport Logo" class="logo-icon">
+                <span class="logo-text">Gestion Rapport</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-content">
+            <ul class="sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="" asp-page="/Map">
+                        <i class="fas fa-map-marked-alt"></i> <span class="nav-text">Carte des Risques (SIG)</span>
+                    </a>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+                    {
+
+                        <a class="nav-link active" asp-area="" asp-page="/ReportsByDomain">
+                            <i class="fas fa-home"></i>
+                            <span class="nav-text">Suivi de rapport</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="nav-link active" asp-area="" asp-page="/ReportOfUser">
+                            <i class="fas fa-home"></i>
+                            <span class="nav-text">Suivi de rapport</span>
+                        </a>
+                    }
+
+                </li>
+                <li class="nav-item">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="nav-link" asp-area="" asp-page="/CreateReport">
+                            <i class="fas fa-plus-circle"></i>
+                            <span class="nav-text">Ajout de rapport</span>
+                        </a>
+                    }
+                    else if (User.IsInRole("Utilisateur"))
+                    {
+                        <a class="nav-link" asp-area="" asp-page="/ActionOfUser">
+                            <i class="fas fa-plus-circle"></i>
+                            <span class="nav-text">Ajout d'action</span>
+                        </a>
+                    }
+
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="" asp-page="/Dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="nav-text">Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="" asp-page="/Compteur">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="nav-text">Compteur</span>
+                    </a>
+                </li>
+                @if(User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+                {
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link submenu-toggle" href="#" data-toggle="submenu">
+                            <i class="fas fa-chart-pie"></i>
+                            <span class="nav-text">Récapitulation</span>
+                            <i class="fas fa-chevron-down submenu-arrow"></i>
+                        </a>
+                        <ul class="submenu">
+                            <li><a asp-area="" asp-page="/Recap/AcceptabiliteRecap">Acceptabilite</a></li>
+                            <li><a asp-area="" asp-page="/Recap/EvenementRecap">Evenement</a></li>
+                            <li><a asp-area="" asp-page="/Recap/ExploitantRecap">Exploitant</a></li>
+                            <li><a asp-area="" asp-page="/Recap/PersonneRecap">Personne</a></li>
+                            <li><a asp-area="" asp-page="/Recap/RedacteurRecap">Redacteur</a></li>
+                            <li><a asp-area="" asp-page="/Recap/RisqueRecap">Risque</a></li>
+                            <li><a asp-area="" asp-page="/Recap/StatutRecap">Statut</a></li>
+                            <li><a asp-area="" asp-page="/Recap/TypeEvenementRecap">Type d'évenement</a></li>
+                            <li><a asp-area="" asp-page="/Recap/TypeRapportRecap">Type de rapport</a></li>
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle user-avatar"></i>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    var nom = User.Claims.FirstOrDefault(c => c.Type == "nom")?.Value ?? "";
+                    var prenom = User.Claims.FirstOrDefault(c => c.Type == "prenom")?.Value ?? "";
+                    var fullName = $"{nom} {prenom}".Trim();
+                    if (string.IsNullOrEmpty(fullName))
+                    {
+                        fullName = User.Identity.Name;
+                    }
+
+                    <span class="user-name">@fullName</span>
+                }
+            </div>
+
+            <div class="user-actions">
+                <a class="nav-link user-action-link" asp-area="" asp-page="/Profile" title="Profil">
+                    <i class="fas fa-user"></i>
+                    <span class="nav-text">Profile</span>
+                </a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Lecteur"))
+                {
+                    <a class="nav-link user-action-link" asp-area="" asp-page="/Settings" title="Configuration">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text">Configuration</span>
+                    </a>
+
+                    <a class="nav-link user-action-link" asp-area="" asp-page="/GestionUser" title="Gestion des utilisateurs">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text">Gestion Utilisateurs</span>
+                    </a>
+                }
+                <button id="logoutBtn" type="button" class="nav-link user-action-link logout-btn" title="Déconnexion">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content" id="mainContent">
+        <header class="mobile-header d-md-none">
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="mobile-title">ReportApp</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="content-footer">
+            <div class="container-fluid">
+                <span>&copy; 2025 - Gestion Rapport - Tous droits réservés</span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="logoutModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-75 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm mx-4 text-center">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">Confirmation de déconnexion</h3>
+            <p class="mb-6 text-gray-600">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+            <div class="flex justify-center space-x-4">
+                <button id="cancelLogout" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">Annuler</button>
+                <button id="confirmLogout" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">Déconnecter</button>
+            </div>
+        </div>
+    </div>
+    <form id="logoutForm" method="post" asp-area="" asp-page="/Logout" class="hidden"></form>
+    <script>
+        window.appConfig = {
+            pathBase: '@(ViewContext.HttpContext.Request.PathBase.Value ?? "")'
+        };
+
+        console.log('PathBase configuré:', window.appConfig.pathBase || '(aucun)');
+
+        (function() {
+            const originalFetch = window.fetch;
+
+            window.fetch = function(input, init) {
+                let originalUrl = input;
+
+                if (typeof input === 'string' && input.startsWith('/') && !input.startsWith('//')) {
+                    input = window.appConfig.pathBase + input;
+                    if (window.appConfig.pathBase) {
+                        console.log(`URL transformée: ${originalUrl} → ${input}`);
+                    }
+                }
+                else if (input instanceof Request && input.url.startsWith('/') && !input.url.startsWith('//')) {
+                    const url = new URL(input.url, window.location.origin);
+                    if (url.pathname.startsWith('/')) {
+                        url.pathname = window.appConfig.pathBase + url.pathname;
+                        input = new Request(url.toString(), input);
+                        if (window.appConfig.pathBase) {
+                            console.log(`Request URL transformée: ${originalUrl.url} → ${url.toString()}`);
+                        }
+                    }
+                }
+
+                return originalFetch.call(this, input, init);
+            };
+        })();
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

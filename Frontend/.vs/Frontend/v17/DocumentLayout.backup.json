@@ -1,0 +1,453 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\actionofuser.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\actionofuser.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\compteur.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\compteur.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\map.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\map.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\wwwroot\\js\\redacteur-tableau.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\wwwroot\\js\\redacteur-tableau.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\createreport.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\createreport.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\reportsbydomain.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\reportsbydomain.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\reportsbydomain.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\reportsbydomain.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\login.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\login.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\wwwroot\\css\\login.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\wwwroot\\css\\login.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\wwwroot\\css\\reports-by-domain.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\wwwroot\\css\\reports-by-domain.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\compteur.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\compteur.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\wwwroot\\js\\chartevenementtoile-dashboard.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\wwwroot\\js\\chartevenementtoile-dashboard.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\edit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\edit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\edit.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\edit.cshtml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\createreport.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\createreport.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\actionofuser.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\actionofuser.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\models\\emailstatusdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\models\\emailstatusdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\models\\successresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\models\\successresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\wwwroot\\js\\create-report.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\wwwroot\\js\\create-report.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\reportofuser.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\reportofuser.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\models\\reportgeolocalisedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\models\\reportgeolocalisedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|c:\\users\\moi\\documents\\dave\\stage\\extensionno\\frontend\\frontend\\pages\\map.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B2869552-8440-4F1F-8831-8D5AB866CF2D}|Frontend\\Frontend.csproj|solutionrelative:frontend\\pages\\map.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\appsettings.json",
+              "RelativeDocumentMoniker": "Frontend\\appsettings.json",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\appsettings.json",
+              "RelativeToolTip": "Frontend\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-11-15T14:34:36.564Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "reports-by-domain.css",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\css\\reports-by-domain.css",
+              "RelativeDocumentMoniker": "Frontend\\wwwroot\\css\\reports-by-domain.css",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\css\\reports-by-domain.css",
+              "RelativeToolTip": "Frontend\\wwwroot\\css\\reports-by-domain.css",
+              "ViewState": "AgIAAEAAAAAAAAAAAAAqwEcAAAAPAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-10-01T08:44:18.56Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Map.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Map.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Map.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Map.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\Map.cshtml.cs",
+              "ViewState": "AgIAAEQAAAAAAAAAAAAiwCwAAABRAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-07T06:28:39.629Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ActionOfUser.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ActionOfUser.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\ActionOfUser.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ActionOfUser.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\ActionOfUser.cshtml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGAAAABAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T08:48:18.383Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Compteur.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Compteur.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Compteur.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Compteur.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Compteur.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-17T12:44:48.622Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAHsAAAAAAAAAAADwv48AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-24T12:29:06.066Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Program.cs",
+              "RelativeDocumentMoniker": "Frontend\\Program.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Program.cs",
+              "RelativeToolTip": "Frontend\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-16T12:42:46.071Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Details.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Details.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Details.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Details.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Details.cshtml",
+              "ViewState": "AgIAAEcAAAAAAAAAAAAAAEoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-17T10:53:56.013Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Compteur.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Compteur.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Compteur.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Compteur.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\Compteur.cshtml.cs",
+              "ViewState": "AgIAAJIAAAAAAAAAAAAmwCsAAABDAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T12:45:00.007Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ReportsByDomain.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportsByDomain.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\ReportsByDomain.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportsByDomain.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\ReportsByDomain.cshtml.cs",
+              "ViewState": "AgIAAHMBAAAAAAAAAAAiwFIBAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-25T10:21:02.262Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "redacteur-tableau.js",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\redacteur-tableau.js",
+              "RelativeDocumentMoniker": "Frontend\\wwwroot\\js\\redacteur-tableau.js",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\redacteur-tableau.js",
+              "RelativeToolTip": "Frontend\\wwwroot\\js\\redacteur-tableau.js",
+              "ViewState": "AgIAACEAAAAAAAAAAAAAABEAAABSAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-10-28T11:11:41.452Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ReportsByDomain.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportsByDomain.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\ReportsByDomain.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportsByDomain.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\ReportsByDomain.cshtml",
+              "ViewState": "AgIAABYAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-24T08:40:10.082Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CreateReport.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\CreateReport.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\CreateReport.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\CreateReport.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\CreateReport.cshtml.cs",
+              "ViewState": "AgIAAO0AAAAAAAAAAAAcwP8AAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T08:39:50.802Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Login.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Login.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Login.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Login.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Login.cshtml",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAFUAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-20T06:37:46.127Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Login.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Login.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Login.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Login.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\Login.cshtml.cs",
+              "ViewState": "AgIAAFEAAAAAAAAAAAAowFgAAACAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-20T07:00:39.632Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "login.css",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\css\\login.css",
+              "RelativeDocumentMoniker": "Frontend\\wwwroot\\css\\login.css",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\css\\login.css",
+              "RelativeToolTip": "Frontend\\wwwroot\\css\\login.css",
+              "ViewState": "AgIAAG8AAAAAAAAAAAAAAIEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-10-20T06:41:11.158Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "chartevenementToile-dashboard.js",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\chartevenementToile-dashboard.js",
+              "RelativeDocumentMoniker": "Frontend\\wwwroot\\js\\chartevenementToile-dashboard.js",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\chartevenementToile-dashboard.js",
+              "RelativeToolTip": "Frontend\\wwwroot\\js\\chartevenementToile-dashboard.js",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAmwHcAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-10-20T05:53:02.057Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "EmailStatusDto.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\EmailStatusDto.cs",
+              "RelativeDocumentMoniker": "Frontend\\Models\\EmailStatusDto.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\EmailStatusDto.cs",
+              "RelativeToolTip": "Frontend\\Models\\EmailStatusDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T08:42:38.082Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "CreateReport.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\CreateReport.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\CreateReport.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\CreateReport.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\CreateReport.cshtml",
+              "ViewState": "AgIAAAEAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-17T08:44:53.42Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Edit.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Edit.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Edit.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Edit.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Edit.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-17T08:47:48.59Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "ActionOfUser.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ActionOfUser.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\ActionOfUser.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ActionOfUser.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\ActionOfUser.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-17T08:50:06.322Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "SuccessResponseDto.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\SuccessResponseDto.cs",
+              "RelativeDocumentMoniker": "Frontend\\Models\\SuccessResponseDto.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\SuccessResponseDto.cs",
+              "RelativeToolTip": "Frontend\\Models\\SuccessResponseDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAA5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T08:41:52.618Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "create-report.js",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\create-report.js",
+              "RelativeDocumentMoniker": "Frontend\\wwwroot\\js\\create-report.js",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\wwwroot\\js\\create-report.js",
+              "RelativeToolTip": "Frontend\\wwwroot\\js\\create-report.js",
+              "ViewState": "AgIAAFgBAAAAAAAAAAAAwGsBAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2025-10-17T07:17:59.678Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "ReportGeolocaliseDto.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\ReportGeolocaliseDto.cs",
+              "RelativeDocumentMoniker": "Frontend\\Models\\ReportGeolocaliseDto.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Models\\ReportGeolocaliseDto.cs",
+              "RelativeToolTip": "Frontend\\Models\\ReportGeolocaliseDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-17T05:32:41.732Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Edit.cshtml.cs",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Edit.cshtml.cs",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Edit.cshtml.cs",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Edit.cshtml.cs",
+              "RelativeToolTip": "Frontend\\Pages\\Edit.cshtml.cs",
+              "ViewState": "AgIAADkBAAAAAAAAAAAAwFMBAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-06T07:45:38.633Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "Map.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Map.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\Map.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\Map.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\Map.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-03T05:48:10.357Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "ReportOfUser.cshtml",
+              "DocumentMoniker": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportOfUser.cshtml",
+              "RelativeDocumentMoniker": "Frontend\\Pages\\ReportOfUser.cshtml",
+              "ToolTip": "C:\\Users\\Moi\\Documents\\Dave\\Stage\\ExtensionNo\\Frontend\\Frontend\\Pages\\ReportOfUser.cshtml",
+              "RelativeToolTip": "Frontend\\Pages\\ReportOfUser.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-24T08:41:04.267Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

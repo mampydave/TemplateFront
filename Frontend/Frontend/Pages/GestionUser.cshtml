@@ -1,0 +1,634 @@
+﻿@page
+@model Frontend.Pages.GestionUserModel
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+}
+@Html.AntiForgeryToken()
+
+@section Styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/gestion-user.css" asp-append-version="true" />
+}
+
+<div class="user-management-page">
+    <div class="page-header">
+        <nav class="breadcrumb-nav">
+            <a href="/ReportsByDomain" class="breadcrumb-link">
+                <i class="fas fa-home"></i> Suivi Rapport
+            </a>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-current">Gestion des Utilisateurs</span>
+        </nav>
+        <h1 class="page-title">
+            <i class="fas fa-users"></i>
+            Gestion des Utilisateurs
+        </h1>
+        <p class="page-description">
+            Gérez les comptes utilisateurs, ajoutez de nouveaux utilisateurs et modifiez les permissions
+        </p>
+    </div>
+
+    <div class="form-container" style="margin-bottom: 2rem;">
+        <div class="step-content" style="padding: 1.5rem;">
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="form-navigation" style="border: none; background: transparent; padding: 0;">
+                    <div class="nav-spacer"></div>
+                    <button type="button" class="btn btn-primary" onclick="openCreateModal()">
+                        <i class="fas fa-plus"></i>
+                        Ajouter un utilisateur
+                    </button>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="form-container" style="margin-bottom: 2rem;">
+        <div class="step-content" style="padding: 1.5rem;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-search"></i>
+                        Rechercher
+                    </label>
+                    <input type="text" class="form-control" id="searchInput" 
+                           placeholder="Rechercher par nom, prénom, email ou matricule..." 
+                           onkeyup="filterUsers()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-filter"></i>
+                        Filtrer par statut
+                    </label>
+                    <select class="form-control" id="statusFilter" onchange="filterUsers()">
+                        <option value="">Tous</option>
+                        <option value="true">Actifs</option>
+                        <option value="false">Inactifs</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <div class="step-content">
+            <h3 class="step-title">
+                <i class="fas fa-list"></i>
+                Liste des Utilisateurs
+            </h3>
+            
+            @if (Model.Message != null)
+            {
+                <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger")">
+                    <i class="fas @(Model.IsSuccess ? "fa-check-circle" : "fa-exclamation-triangle")"></i>
+                    @Model.Message
+                </div>
+            }
+
+            <div class="users-grid" id="usersGrid">
+                @if (Model.Utilisateurs?.Any() == true)
+                {
+                    @foreach (var user in Model.Utilisateurs)
+                    {
+                        <div class="user-card" data-user='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { 
+                            user.Id, user.Matricule, user.Nom, user.Prenom, 
+                            user.Email, user.EstActive, user.RoleId, user.DomaineId 
+                        }))'>
+                            <div class="user-header">
+                                <div class="user-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="user-info">
+                                    <h4 class="user-name" title="@user.Prenom @user.Nom">@user.Prenom @user.Nom</h4>
+                                    <p class="user-matricule">@user.Matricule</p>
+                                </div>
+                                <div class="user-status">
+                                    <span class="status-badge @(user.EstActive ? "status-active" : "status-inactive")">
+                                        <i class="fas @(user.EstActive ? "fa-check-circle" : "fa-times-circle")"></i>
+                                        @(user.EstActive ? "Actif" : "Inactif")
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="user-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>@user.Email</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-user-tag"></i>
+                                    <span>@(Model.Roles?.FirstOrDefault(r => r.Id == user.RoleId)?.Nom ?? "N/A")</span>
+                                </div>
+                                @if (user.DomaineId.HasValue)
+                                {
+                                    <div class="detail-item">
+                                        <i class="fas fa-building"></i>
+                                        <span>@(Model.Domaines?.FirstOrDefault(d => d.Id == user.DomaineId)?.Nom ?? "N/A")</span>
+                                    </div>
+                                }
+                            </div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="user-actions">
+                                    <button type="button" class="btn-action btn-edit" 
+                                            onclick="editUser(@user.Id)" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn-action @(user.EstActive ? "btn-deactivate" : "btn-activate")" 
+                                            onclick="toggleUserStatus(@user.Id, @user.EstActive.ToString().ToLower())" 
+                                            title="@(user.EstActive ? "Désactiver" : "Activer")">
+                                        <i class="fas @(user.EstActive ? "fa-user-times" : "fa-user-check")"></i>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-secondary);"></i>
+                        <p>Aucun utilisateur trouvé</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="userModal" class="modal">
+    <div class="modal-backdrop" onclick="closeModal()"></div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+                <button type="button" class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="createForm" method="post" asp-page-handler="CreateUser">
+                <input type="hidden" name="__RequestVerificationToken" value="@Html.AntiForgeryToken()" />
+                <div class="modal-body">
+                    <div id="modalErrors" class="alert alert-danger" style="display: none; margin-bottom: 1.5rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <ul id="errorsList" style="margin: 0; padding-left: 1.5rem;"></ul>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-id-badge"></i>
+                                Matricule *
+                            </label>
+                            <input type="text" class="form-control" asp-for="CreateDto.Matricule" placeholder="Matricule de l'utilisateur" />
+                            <span asp-validation-for="CreateDto.Matricule" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email *
+                            </label>
+                            <input type="email" class="form-control" asp-for="CreateDto.Email" placeholder="email@exemple.com" />
+                            <span asp-validation-for="CreateDto.Email" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nom *
+                            </label>
+                            <input type="text" class="form-control" asp-for="CreateDto.Nom" placeholder="Nom de famille" />
+                            <span asp-validation-for="CreateDto.Nom" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Prénom *
+                            </label>
+                            <input type="text" class="form-control" asp-for="CreateDto.Prenom" placeholder="Prénom" />
+                            <span asp-validation-for="CreateDto.Prenom" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user-tag"></i>
+                                Rôle *
+                            </label>
+                            <select class="form-control" asp-for="CreateDto.RoleId">
+                                <option value="">Sélectionner un rôle</option>
+                                @if (Model.Roles?.Any() == true)
+                                {
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <option value="@role.Id">@role.Nom</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CreateDto.RoleId" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-building"></i>
+                                Domaine
+                            </label>
+                            <select class="form-control" asp-for="CreateDto.DomaineId">
+                                <option value="">Aucun domaine</option>
+                                @if (Model.Domaines?.Any() == true)
+                                {
+                                    @foreach (var domaine in Model.Domaines)
+                                    {
+                                        <option value="@domaine.Id">@domaine.Nom</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CreateDto.DomaineId" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Mot de passe *
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="password" class="form-control" asp-for="CreateDto.MotDePasse" placeholder="Mot de passe" />
+                            <button type="button" class="password-toggle" onclick="togglePassword()">
+                                <i class="fas fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="CreateDto.MotDePasse" class="field-validation-error"></span>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitCreateBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </span>
+                            <i class="fas fa-spinner fa-spin loading-spinner" style="display: none;"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <form id="updateForm" method="post" asp-page-handler="UpdateUser">
+                <input type="hidden" name="__RequestVerificationToken" value="@Html.AntiForgeryToken()" />
+                <div class="modal-body">
+                    <div id="modalUpdateErrors" class="alert alert-danger" style="display: none; margin-bottom: 1.5rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <ul id="errorsUpdateList" style="margin: 0; padding-left: 1.5rem;"></ul>
+                    </div>
+                    
+                    <input type="hidden" asp-for="UpdateDto.Id" id="userIdUpdate" />
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-id-badge"></i>
+                                Matricule *
+                            </label>
+                            <input type="text" class="form-control" asp-for="UpdateDto.Matricule" placeholder="Matricule de l'utilisateur" />
+                            <span asp-validation-for="UpdateDto.Matricule" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email *
+                            </label>
+                            <input type="email" class="form-control" asp-for="UpdateDto.Email" placeholder="email@exemple.com" />
+                            <span asp-validation-for="UpdateDto.Email" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nom *
+                            </label>
+                            <input type="text" class="form-control" asp-for="UpdateDto.Nom" placeholder="Nom de famille" />
+                            <span asp-validation-for="UpdateDto.Nom" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Prénom *
+                            </label>
+                            <input type="text" class="form-control" asp-for="UpdateDto.Prenom" placeholder="Prénom" />
+                            <span asp-validation-for="UpdateDto.Prenom" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user-tag"></i>
+                                Rôle *
+                            </label>
+                            <select class="form-control" asp-for="UpdateDto.RoleId">
+                                <option value="">Sélectionner un rôle</option>
+                                @if (Model.Roles?.Any() == true)
+                                {
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <option value="@role.Id">@role.Nom</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="UpdateDto.RoleId" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-building"></i>
+                                Domaine
+                            </label>
+                            <select class="form-control" asp-for="UpdateDto.DomaineId">
+                                <option value="">Aucun domaine</option>
+                                @if (Model.Domaines?.Any() == true)
+                                {
+                                    @foreach (var domaine in Model.Domaines)
+                                    {
+                                        <option value="@domaine.Id">@domaine.Nom</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="UpdateDto.DomaineId" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitUpdateBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </span>
+                            <i class="fas fa-spinner fa-spin loading-spinner" style="display: none;"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+
+        const createForm = document.getElementById('createForm');
+        const updateForm = document.getElementById('updateForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const modal = document.getElementById('userModal');
+
+        const userIdUpdateInput = document.getElementById('userIdUpdate');
+        const matriculeUpdateInput = document.getElementById('UpdateDto_Matricule');
+        const emailUpdateInput = document.getElementById('UpdateDto_Email');
+        const nomUpdateInput = document.getElementById('UpdateDto_Nom');
+        const prenomUpdateInput = document.getElementById('UpdateDto_Prenom');
+        const roleIdUpdateInput = document.getElementById('UpdateDto_RoleId');
+        const domaineIdUpdateInput = document.getElementById('UpdateDto_DomaineId');
+
+        function openCreateModal() {
+            resetForm();
+            modalTitle.innerHTML = `<i class="fas fa-user-plus"></i> Ajouter un utilisateur`;
+            createForm.style.display = 'block';
+            updateForm.style.display = 'none';
+            modal.classList.add('show');
+        }
+
+        function editUser(userId) {
+            const userCard = document.querySelector(`.user-card[data-user*="Id\\":${userId}"]`);
+            if (!userCard) {
+                console.error('Utilisateur non trouvé pour ID:', userId);
+                return;
+            }
+
+            const userData = JSON.parse(userCard.getAttribute('data-user'));
+            
+            resetForm();
+            modalTitle.innerHTML = `<i class="fas fa-user-edit"></i> Modifier l'utilisateur`;
+            createForm.style.display = 'none';
+            updateForm.style.display = 'block';
+
+            userIdUpdateInput.value = userData.Id;
+            matriculeUpdateInput.value = userData.Matricule || '';
+            nomUpdateInput.value = userData.Nom || '';
+            prenomUpdateInput.value = userData.Prenom || '';
+            emailUpdateInput.value = userData.Email || '';
+            roleIdUpdateInput.value = userData.RoleId || '';
+            domaineIdUpdateInput.value = userData.DomaineId || '';
+
+            modal.classList.add('show');
+        }
+
+        function resetForm() {
+            createForm.reset();
+            updateForm.reset();
+            hideValidationErrors();
+            
+            const createBtn = document.getElementById('submitCreateBtn');
+            const updateBtn = document.getElementById('submitUpdateBtn');
+            createBtn.querySelector('.btn-text').style.display = 'inline-flex';
+            createBtn.querySelector('.loading-spinner').style.display = 'none';
+            createBtn.disabled = false;
+            updateBtn.querySelector('.btn-text').style.display = 'inline-flex';
+            updateBtn.querySelector('.loading-spinner').style.display = 'none';
+            updateBtn.disabled = false;
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            resetForm();
+        }
+
+        function togglePassword() {
+            const passwordField = document.getElementById('CreateDto_MotDePasse');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        function showValidationErrors(errorsFromModel) {
+            const isUpdate = updateForm.style.display === 'block';
+            const errorsList = isUpdate ? document.getElementById('errorsUpdateList') : document.getElementById('errorsList');
+            const modalErrors = isUpdate ? document.getElementById('modalUpdateErrors') : document.getElementById('modalErrors');
+            errorsList.innerHTML = '';
+            
+            if (errorsFromModel.length > 0) {
+                errorsFromModel.forEach(error => {
+                    const li = document.createElement('li');
+                    li.textContent = error;
+                    errorsList.appendChild(li);
+                });
+                modalErrors.style.display = 'block';
+                return true;
+            }
+            
+            modalErrors.style.display = 'none';
+            return false;
+        }
+
+        function hideValidationErrors() {
+            document.getElementById('modalErrors').style.display = 'none';
+            document.getElementById('modalUpdateErrors').style.display = 'none';
+        }
+
+
+    function getAntiForgeryToken() {
+        let token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        if (!token) {
+            token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        }
+
+        if (!token) {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === '.AspNetCore.Antiforgery' || name.includes('RequestVerificationToken')) {
+                    token = value;
+                    break;
+                }
+            }
+        }
+
+        return token;
+    }
+
+ function toggleUserStatus(userId, currentStatus) {
+    console.log('toggleUserStatus called with userId:', userId, 'currentStatus:', currentStatus);
+    const action = currentStatus ? 'désactiver' : 'activer';
+    
+    if (confirm(`Êtes-vous sûr de vouloir ${action} cet utilisateur ?`)) {
+        try{
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            const antiForgeryToken = this.getAntiForgeryToken();
+            if (antiForgeryToken) {
+                headers['RequestVerificationToken'] = antiForgeryToken;
+                headers['X-CSRF-TOKEN'] = antiForgeryToken;
+            }
+
+
+            fetch(`/GestionUser?handler=ToggleStatus&userId=${userId}&EstActive=${currentStatus}`, {
+                method: 'POST',
+                headers: headers,
+                credentials: 'same-origin'
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`HTTP error ${response.status}: ${text || 'No response body'}`);
+                    });
+                }
+                return response.text();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                window.location.reload();
+            })
+            .catch(error => {
+                console.error('Error during toggleUserStatus:', error);
+                alert('Erreur lors du changement de statut : ' + error.message);
+            });
+        }catch(error){
+            console.log(error.message);
+        }
+
+    } else {
+        console.log('User cancelled toggle action');
+    }
+}
+
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const userCards = document.querySelectorAll('.user-card');
+            
+            userCards.forEach(card => {
+                const userData = JSON.parse(card.getAttribute('data-user'));
+                const searchText = `${userData.Nom} ${userData.Prenom} ${userData.Email} ${userData.Matricule}`.toLowerCase();
+                
+                const matchesSearch = searchText.includes(searchTerm);
+                const matchesStatus = statusFilter === '' || userData.EstActive.toString() === statusFilter;
+                
+                if (matchesSearch && matchesStatus) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        createForm.addEventListener('submit', function(e) {
+            const btnText = document.getElementById('submitCreateBtn').querySelector('.btn-text');
+            const spinner = document.getElementById('submitCreateBtn').querySelector('.loading-spinner');
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            document.getElementById('submitCreateBtn').disabled = true;
+        });
+
+        updateForm.addEventListener('submit', function(e) {
+            const btnText = document.getElementById('submitUpdateBtn').querySelector('.btn-text');
+            const spinner = document.getElementById('submitUpdateBtn').querySelector('.loading-spinner');
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            document.getElementById('submitUpdateBtn').disabled = true;
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const hasValidationErrors = @Html.Raw(!ViewData.ModelState.IsValid ? "true" : "false");
+            
+            if (hasValidationErrors) {
+                const updateDto = @Html.Raw(Model.UpdateDto != null ? System.Text.Json.JsonSerializer.Serialize(Model.UpdateDto) : "null");
+                const createDto = @Html.Raw(Model.CreateDto != null ? System.Text.Json.JsonSerializer.Serialize(Model.CreateDto) : "null");
+                const modelStateErrors = [
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <text>'@Html.Raw(Html.Encode(error.ErrorMessage))',</text>
+                    }
+                ];
+
+                if (updateDto && updateDto.Id > 0) {
+                    editUser(updateDto.Id);
+                } else if (createDto) {
+                    openCreateModal();
+                }
+
+                if (showValidationErrors(modelStateErrors)) {
+                    modal.classList.add('show');
+                }
+            }
+        });
+    </script>
+}
